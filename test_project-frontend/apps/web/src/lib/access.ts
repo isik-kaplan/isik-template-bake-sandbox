@@ -1,0 +1,171 @@
+import { CONFIG } from '@/config/public'
+
+import type { ApiType } from '@test-project/api'
+
+type Me = ApiType<'User'>
+
+/** Whether there are applications here at all - the backend's OAUTH_PROVIDER__MODE. */
+export function applicationsAreOn(): boolean {
+  return CONFIG.OAUTH_PROVIDER.MODE !== 'off'
+}
+
+/** Whether people may make personal access tokens - the backend's PERSONAL_ACCESS_TOKENS__ENABLED. */
+export function personalAccessTokensAreOn(): boolean {
+  return CONFIG.PERSONAL_ACCESS_TOKENS.ENABLED
+}
+
+/** Whether people are asked for a second factor at all - the backend's MFA__ENABLED. */
+export function mfaIsOn(): boolean {
+  return CONFIG.MFA.ENABLED
+}
+
+/** Whether `me` may sign in as `person` - the backend's MayImpersonate and the plain half of its refusals: never
+ *  themselves, the deactivated or a superuser. Whom else they may not, the backend says before asking for proof. */
+export function mayImpersonate(me: Me, person: ApiType<'ManagedUser'>): boolean {
+  return (
+    CONFIG.IMPERSONATION.ENABLED &&
+    me.permissions.includes('users:impersonate:user') &&
+    person.id !== me.id &&
+    person.is_active === true &&
+    person.is_superuser !== true
+  )
+}
+
+/** Who reads everybody's account - the backend's `may_see_every_account`, for a person in a session. */
+export function maySeePeople(me: Me): boolean {
+  return me.is_staff || me.permissions.includes('users:manage:user')
+}
+
+/** Holders of `users:manage:user` - the backend's MayManageUsers, for a change. */
+export function mayManagePeople(me: Me): boolean {
+  return me.is_superuser || me.permissions.includes('users:manage:user')
+}
+
+/** Whether `me` may delete `person`'s account - the backend's MayDeleteUsers and its refusals: never their own, and
+ *  a superuser's only by a superuser. */
+export function mayDeletePerson(me: Me, person: ApiType<'ManagedUser'>): boolean {
+  return (
+    (me.is_superuser || me.permissions.includes('users:delete:user')) &&
+    person.id !== me.id &&
+    (person.is_superuser !== true || me.is_superuser)
+  )
+}
+
+/** Superusers, while there are applications - the backend's MayReviewApplications. */
+export function mayReviewApplications(me: Me): boolean {
+  return me.is_superuser && applicationsAreOn()
+}
+
+/** Holders of `users:manage:site_settings` - the backend's MayManageSiteSettings, for a change. */
+export function mayChangeSiteSettings(me: Me): boolean {
+  return me.is_superuser || me.permissions.includes('users:manage:site_settings')
+}
+
+/** Staff keep the read they had without the permission to change anything. */
+export function maySeeSiteSettings(me: Me): boolean {
+  return me.is_staff || mayChangeSiteSettings(me)
+}
+
+/** Holders of `scheduling:manage:scheduled_task` - the backend's MayManageScheduledTasks, for an act. */
+export function mayRunScheduledTasks(me: Me): boolean {
+  return me.is_superuser || me.permissions.includes('scheduling:manage:scheduled_task')
+}
+
+/** Staff see the tasks without the permission to act on them. */
+export function maySeeScheduledTasks(me: Me): boolean {
+  return me.is_staff || mayRunScheduledTasks(me)
+}
+
+/** Holders of `documents:manage:legal` - the backend's MayManageDocuments, for a change. */
+export function mayManageDocuments(me: Me): boolean {
+  return me.is_superuser || me.permissions.includes('documents:manage:legal')
+}
+
+/** Staff read every version, drafts included, without the permission to change one. */
+export function maySeeDocuments(me: Me): boolean {
+  return me.is_staff || mayManageDocuments(me)
+}
+
+/** Holders of `attachments:manage:attachment` - the backend's MayManageAttachments, for a change - while
+ *  attachments are on at all. */
+export function mayManageAttachments(me: Me): boolean {
+  return CONFIG.ATTACHMENTS.ENABLED && (me.is_superuser || me.permissions.includes('attachments:manage:attachment'))
+}
+
+/** Staff read every file and library without the permission to change one, while attachments are on. */
+export function maySeeAttachments(me: Me): boolean {
+  return CONFIG.ATTACHMENTS.ENABLED && (me.is_staff || mayManageAttachments(me))
+}
+
+/** Changing a group is a grant to everybody in it - the backend's may_grant. */
+export function mayChangeGroups(me: Me): boolean {
+  return me.is_superuser || (me.is_staff && me.permissions.includes('users:grant:rights'))
+}
+
+/** Staff, superusers and holders of `features:grant:feature` - the backend's MayGrantFeatures, for reading. */
+export function maySeeFeatures(me: Me): boolean {
+  return me.is_staff || me.is_superuser || me.permissions.includes('features:grant:feature')
+}
+
+/** Holders of `features:grant:feature` - the backend's MayGrantFeatures, for a grant, a revoke, a force. */
+export function mayGrantFeatures(me: Me): boolean {
+  return me.is_superuser || me.permissions.includes('features:grant:feature')
+}
+
+/** Staff and superusers - the backend's StaffOnly, which the notification policies and support sessions use. */
+export function isStaff(me: Me): boolean {
+  return me.is_staff || me.is_superuser
+}
+
+/** Staff, and whoever manages accounts, while there are tokens - the backend's MayRevokeTokens, for reading. */
+export function maySeeEveryToken(me: Me): boolean {
+  return personalAccessTokensAreOn() && (isStaff(me) || me.permissions.includes('users:manage:user'))
+}
+
+/** Whoever manages accounts - the backend's MayRevokeTokens, for a revoke. */
+export function mayRevokeTokens(me: Me): boolean {
+  return me.is_superuser || me.permissions.includes('users:manage:user')
+}
+
+/** Staff, while support may sign in as people at all - the backend's StaffOnly on support sessions. */
+export function maySeeSupportSessions(me: Me): boolean {
+  return CONFIG.IMPERSONATION.ENABLED && isStaff(me)
+}
+
+/** Whoever has any part of the admin to see. */
+export function mayEnterAdmin(me: Me): boolean {
+  return (
+    maySeePeople(me) ||
+    mayReviewApplications(me) ||
+    maySeeSiteSettings(me) ||
+    maySeeScheduledTasks(me) ||
+    maySeeDocuments(me) ||
+    maySeeAttachments(me) ||
+    maySeeFeatures(me) ||
+    maySeeEveryWebhook(me)
+  )
+}
+
+/** Whether there are webhooks at all - the backend's WEBHOOKS__ENABLED. */
+export function webhooksAreOn(): boolean {
+  return CONFIG.WEBHOOKS.ENABLED
+}
+
+/** Anybody signed in, while there are webhooks: each person's endpoints receive only their own notices. */
+export function mayChangeWebhooks(_me: Me): boolean {
+  return webhooksAreOn()
+}
+
+export function maySeeWebhooks(_me: Me): boolean {
+  return webhooksAreOn()
+}
+
+/** Staff, while there are webhooks - the backend's StaffReadSuperusersChange, for reading everybody's endpoints. */
+export function maySeeEveryWebhook(me: Me): boolean {
+  return webhooksAreOn() && isStaff(me)
+}
+
+/** Superusers alone unpark somebody else's endpoint or retry what it was sent. */
+export function mayTendWebhooks(me: Me): boolean {
+  return webhooksAreOn() && me.is_superuser
+}

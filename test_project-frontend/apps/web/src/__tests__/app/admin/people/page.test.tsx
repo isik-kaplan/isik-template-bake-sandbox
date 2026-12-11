@@ -1,0 +1,155 @@
+import PeoplePage from '@/app/admin/people/page'
+
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/lib/getSession', () => ({ getLanguage: async () => 'en' }))
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND')
+  },
+  // For the sortable headers and the bulk actions, which are client components on the page.
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}))
+vi.mock('@/components/app-admin/AdminPage', async () => ({ AdminPage: (await import('../shell')).TestAdminPage }))
+vi.mock('@/components/app/Filters/ResourceFilters', () => ({
+  ResourceFilters: ({
+    specs,
+  }: {
+    specs: {
+      name: string
+      label: string
+      anyLabel: string
+      placeholder?: string
+      options: { value: string; label: string }[]
+    }[]
+  }) => (
+    <p>
+      filters{' '}
+      {specs
+        .map(
+          (spec) =>
+            `${spec.name}(${spec.label}|${spec.anyLabel}${spec.placeholder ? `|${spec.placeholder}` : ''})=${spec.options.map((option) => option.label).join('/')}`
+        )
+        .join(' ')}
+    </p>
+  ),
+}))
+const ResourcePaginator = vi.fn(async ({ totalPages }: { totalPages: number }) => <p>pages {totalPages}</p>)
+vi.mock('@/components/app/ResourcePaginator', () => ({
+  ResourcePaginator: (props: { totalPages: number }) => ResourcePaginator(props),
+}))
+const me = vi.fn()
+const users = vi.fn()
+vi.mock('@/lib/serverApi', () => ({ serverApi: async () => ({ me, users }) }))
+
+const page = (asked: Record<string, string> = {}) => PeoplePage({ searchParams: Promise.resolve(asked) })
+
+const headers = () => screen.getAllByRole('columnheader').map((header) => header.textContent)
+
+describe('PeoplePage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    me.mockResolvedValue({ data: { is_staff: true, permissions: [] } })
+    users.mockResolvedValue({
+      data: {
+        total_pages: 3,
+        results: [
+          {
+            id: 'u1',
+            username: 'alice',
+            email: 'alice@x.test',
+            is_active: true,
+            is_staff: true,
+            is_superuser: true,
+            last_login: '2026-03-04T12:00:00Z',
+          },
+          { id: 'u2', username: 'bob', email: 'bob@x.test', is_active: false, is_staff: false, is_superuser: false },
+        ],
+      },
+    })
+  })
+
+  it.each([{ data: undefined }, { data: { is_staff: false, permissions: [] } }])(
+    'is not found for somebody who does not read everybody',
+    async (answer) => {
+      me.mockResolvedValue(answer)
+
+      await expect(page()).rejects.toThrow('NEXT_NOT_FOUND')
+      expect(users).not.toHaveBeenCalled()
+    }
+  )
+
+  it('lists everybody with their standing, narrowed by the address bar, a page at a time', async () => {
+    render(await page({ is_active: 'false', is_staff: 'nonsense', page: '2' }))
+
+    expect(users).toHaveBeenCalledWith({ is_active: false, page: 2, page_size: 25 })
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('People')
+    // The table sits in a panel named as the page is.
+    expect(screen.getByRole('region', { name: 'People' })).toBeTruthy()
+    // The admin's navigation is the way back, so a list has no link of its own.
+    expect(screen.queryByRole('link', { name: 'Back to home' })).toBeNull()
+    expect(
+      screen.getByText(
+        'filters search(Search||Name, username or email)= is_active(Signing in|Any)=Active/Deactivated is_staff(Staff|Any)=Staff/Not staff ' +
+          'ordering(|)=username/-username/email/-email/created_at/-created_at/last_login/-last_login'
+      )
+    ).toBeTruthy()
+    expect(screen.getByText('pages 3')).toBeTruthy()
+    const alice = screen.getByRole('link', { name: 'alice' })
+    expect(alice.getAttribute('href')).toBe('/people/u1')
+    const aliceRow = within(alice.closest('tr') as HTMLElement)
+    expect(aliceRow.getByText('alice@x.test')).toBeTruthy()
+    expect(aliceRow.getByText('Superuser')).toBeTruthy()
+    expect(aliceRow.getByText('Staff')).toBeTruthy()
+    expect(aliceRow.queryByText('Deactivated')).toBeNull()
+    expect(aliceRow.getByText('Mar 4, 2026')).toBeTruthy()
+    const bobRow = within(screen.getByRole('link', { name: 'bob' }).closest('tr') as HTMLElement)
+    expect(bobRow.getByText('Deactivated')).toBeTruthy()
+    expect(bobRow.queryByText('Staff')).toBeNull()
+    expect(bobRow.queryByText('Superuser')).toBeNull()
+    expect(bobRow.getByText('Never')).toBeTruthy()
+    expect(headers()).toEqual(['Name', 'Email', 'Status', 'Last sign-in'])
+    // Staff alone read people; picking them to act on is for whoever manages them.
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('lists for whoever may manage people without being staff, each to be picked for acting on several', async () => {
+    me.mockResolvedValue({ data: { is_staff: false, permissions: ['users:manage:user'] } })
+
+    render(await page())
+
+    expect(screen.getByRole('link', { name: 'alice' })).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: 'Pick every row on this page' })).toBeTruthy()
+    expect(headers()).toEqual(['', 'Name', 'Email', 'Status', 'Last sign-in'])
+    expect(screen.queryByRole('toolbar')).toBeNull()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick bob' }))
+
+    expect((screen.getByRole('checkbox', { name: 'Pick bob' }) as HTMLInputElement).checked).toBe(true)
+    expect(within(screen.getByRole('toolbar')).getByText('1 picked')).toBeTruthy()
+    expect(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Deactivate' })).toBeTruthy()
+  })
+
+  it.each([{ data: { total_pages: 0, results: [] } }, { data: undefined }])(
+    'says when there is nobody',
+    async (answer) => {
+      users.mockResolvedValue(answer)
+
+      render(await page())
+
+      expect(screen.getByText('Nobody here.')).toBeTruthy()
+      expect(screen.getByText('pages 0')).toBeTruthy()
+    }
+  )
+
+  it('says nobody matches while a filter narrows the list', async () => {
+    users.mockResolvedValue({ data: { total_pages: 0, results: [] } })
+
+    render(await page({ is_staff: 'true' }))
+
+    expect(screen.getByText('Nobody matches these filters.')).toBeTruthy()
+  })
+})

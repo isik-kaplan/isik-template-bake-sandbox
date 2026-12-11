@@ -1,0 +1,105 @@
+import { profileSections } from '@/lib/profileSections'
+
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const CONFIG = vi.hoisted(() => ({
+  OAUTH_PROVIDER: { MODE: 'off' },
+  WEBHOOKS: { ENABLED: true },
+  PERSONAL_ACCESS_TOKENS: { ENABLED: true },
+  MFA: { ENABLED: true },
+  SOCIAL_LOGIN: { ENABLED: true, PROVIDERS: ['github'] as string[], ICONS: [] as string[], ADMIN_ONLY: [] as string[] },
+}))
+vi.mock('@/config/public', () => ({ CONFIG }))
+const phone = vi.hoisted(() => ({ current: 'none' }))
+vi.mock('@/config/phone', () => ({
+  phoneRequirement: () => phone.current,
+}))
+const passwords = vi.hoisted(() => ({ signIn: true }))
+vi.mock('@/lib/passwords', () => ({ passwordsSignIn: () => passwords.signIn }))
+
+const ME = { is_staff: true, is_superuser: false, permissions: [] } as never
+const hrefs = () => profileSections(ME).map(({ href }) => href)
+
+describe('profileSections', () => {
+  beforeEach(() => {
+    CONFIG.OAUTH_PROVIDER.MODE = 'off'
+    CONFIG.WEBHOOKS.ENABLED = true
+    CONFIG.PERSONAL_ACCESS_TOKENS.ENABLED = true
+    CONFIG.MFA.ENABLED = true
+    CONFIG.SOCIAL_LOGIN.ENABLED = true
+    CONFIG.SOCIAL_LOGIN.PROVIDERS = ['github']
+    phone.current = 'none'
+    passwords.signIn = true
+  })
+
+  it("lists the account's sections, then its preferences, then what a developer uses", () => {
+    expect(profileSections(ME).slice(0, 8)).toEqual([
+      { href: '/profile/details', group: 'account' },
+      { href: '/profile/emails', group: 'account' },
+      { href: '/profile/password', group: 'account' },
+      { href: '/profile/two-factor', group: 'account' },
+      { href: '/profile/sessions', group: 'account' },
+      { href: '/profile/connections', group: 'account' },
+      { href: '/profile/notifications', group: 'preferences' },
+      { href: '/profile/settings', group: 'preferences' },
+    ])
+  })
+
+  it('has a phone section only while accounts have numbers, and a password one only while one signs in', () => {
+    phone.current = 'optional'
+    passwords.signIn = false
+
+    expect(profileSections(ME)[2]).toEqual({ href: '/profile/phone', group: 'account' })
+    expect(hrefs()).not.toContain('/profile/password')
+  })
+
+  it('leads to two-factor only while MFA is on', () => {
+    expect(hrefs()).toContain('/profile/two-factor')
+
+    CONFIG.MFA.ENABLED = false
+    expect(hrefs()).not.toContain('/profile/two-factor')
+  })
+
+  it('has the applications only while this is an OAuth provider', () => {
+    expect(hrefs()).not.toContain('/profile/applications')
+    expect(hrefs()).not.toContain('/applications')
+
+    CONFIG.OAUTH_PROVIDER.MODE = 'approval'
+    expect(profileSections(ME)).toEqual(
+      expect.arrayContaining([
+        { href: '/profile/applications', group: 'developer' },
+        { href: '/applications', group: 'developer' },
+      ])
+    )
+  })
+
+  it('leads to the tokens, first of what a developer uses, while they are on, and not while off', () => {
+    expect(profileSections(ME)[8]).toEqual({ href: '/profile/tokens', group: 'developer' })
+
+    CONFIG.PERSONAL_ACCESS_TOKENS.ENABLED = false
+    expect(hrefs()).not.toContain('/profile/tokens')
+  })
+
+  it('leads to the webhooks while they are on, and nowhere near them while off', () => {
+    expect(profileSections(ME)).toContainEqual({ href: '/webhooks', group: 'developer' })
+
+    CONFIG.WEBHOOKS.ENABLED = false
+    expect(hrefs()).not.toContain('/webhooks')
+  })
+
+  it("leaves out what needs the person's rights while the API can't say who they are", () => {
+    expect(profileSections(undefined).map(({ href }) => href)).not.toContain('/webhooks')
+    expect(profileSections(undefined)[0]).toEqual({ href: '/profile/details', group: 'account' })
+  })
+
+  it('leads to the linked accounts only while social login is on and some provider is configured', () => {
+    expect(hrefs()).toContain('/profile/connections')
+
+    CONFIG.SOCIAL_LOGIN.PROVIDERS = []
+    expect(hrefs()).not.toContain('/profile/connections')
+
+    CONFIG.SOCIAL_LOGIN.PROVIDERS = ['github']
+    CONFIG.SOCIAL_LOGIN.ENABLED = false
+    expect(hrefs()).not.toContain('/profile/connections')
+  })
+})
