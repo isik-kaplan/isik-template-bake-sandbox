@@ -1,0 +1,43 @@
+# A TLS-terminating proxy in front of the e2e stack, as in external mode. Layered on once the stack is up:
+#
+#   COMPOSE_FILE="$(sed -n 's/^COMPOSE_FILE=//p' .env):docker-compose.tls-proxy-for-e2e.yml" docker compose up -d
+#
+# nginx then listens on plain http alone, as behind a real balancer: the e2e stack's own https listener would let
+# the frontend's server-side fetches reach it over https, which no deployment of this mode can.
+#   docker compose run --rm -e E2E_BASE_URL=https://testproject.test playwright \
+#     npx playwright test auth/social-login.spec.ts
+services:
+  tls-proxy:
+    image: nginx:1.31-alpine
+    volumes:
+      - ./e2e/tls-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+      - certs:/certs:ro
+    networks:
+      internal:
+        # Fixed for dnsmasq's answer below.
+        ipv4_address: ${E2E_SUBNET_PREFIX:-172.30.0}.24
+    depends_on:
+      server:
+        condition: service_healthy
+
+  server:
+    volumes:
+      # Over the base's nginx.tls.conf, same target: compose replaces that mount and keeps the rest.
+      - ./e2e/no-extra-listen.conf:/etc/nginx/extra-listen/tls.conf:ro
+
+  dns:
+    command:
+      - dnsmasq
+      - -k
+      - --log-facility=-
+      - --address=/testproject.test/${E2E_SUBNET_PREFIX:-172.30.0}.24
+      - --address=/authentik.testproject.test/${E2E_SUBNET_PREFIX:-172.30.0}.22
+
+  playwright:
+    environment:
+      # Docker's own DNS answers server's api./admin./auth. aliases before dnsmasq, which the frontend's
+      # server-side fetches need; the browser goes through the proxy for every name, as a visitor's would.
+      E2E_BROWSER_HOST_RULES: >-
+        MAP testproject.test ${E2E_SUBNET_PREFIX:-172.30.0}.24,
+        MAP *.testproject.test ${E2E_SUBNET_PREFIX:-172.30.0}.24,
+        EXCLUDE authentik.testproject.test

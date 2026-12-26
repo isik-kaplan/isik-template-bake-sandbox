@@ -1,0 +1,120 @@
+# Notifications
+
+Built on isik's notifications app; every one of its tables is this project's own, in
+`apps/notifications/models/`. A kind is declared in `apps/notifications/kinds.py`, and nothing raises a
+kind that isn't there (`REQUIRE_DECLARED_KINDS`). Some are written by the database: `@notifies(...)` on a
+model compiles to a trigger that inserts the notice in the same transaction as the change, so a raw
+`UPDATE` notifies too. Fan-out then turns each notice into deliveries: the inbox (the profile's
+Notifications tab), email (`templates/notifications/<kind>/`, in the recipient's language), [webhooks](webhooks.md)
+and push, once it has credentials.
+
+People choose what they get on the Notifications tab, except the notices that are mandatory. Staff see every kind and
+its rules in the admin's **Notifications**.
+
+## Kinds worth knowing
+
+- **The owner's own:** a personal access token made or revoked, an application approved or withdrawn.
+- **Signed out by the sign-in ladder:** one notice per person shut out, by inbox and email.
+- **Account changes:** allauth mails these itself; `account_changed` copies them into the inbox, which
+  somebody may turn off on the Notifications tab. Security notices can't be turned off.
+- **Purchases:** `subscription_changed` when a payment fails, a subscription ends or a purchase is refunded, and
+  `trial_ending` the day before a free trial turns into a paid plan. Both may be turned off.
+- **allauth's mail is recorded, not queued:** a reset link has to go out at once, so the account adapter
+  sends it and `record_email` writes it to the ledger afterwards, keyed by its task so its
+  retries are attempts at one delivery. Nothing of the message is kept. A mail allauth adds later has
+  no kind in `RECORDED_MAIL` and goes out unrecorded; a test fails until it gets one.
+- **Staff can decide one person's notification for them:** `force_subscription(user, kind, enabled=...,
+  source=STAFF, reason=...)` locks it on or off; the person sees it locked, and why, and is told by the
+  mandatory `notification_settings_forced`. `release_subscription(...)` gives them their own choice back.
+
+- **Staff can change who gets a kind**, on the channels its declaration names in `admin_may_set`: always, on unless
+  turned off, off unless turned on, or never. The kind's page in the admin does it, for holders of
+  `notifications:manage:notice_policy`. A deploy keeps their choice; "Back to the default" undoes it.
+
+## Push
+
+**To phones**, push goes straight to APNs and FCM over HTTP/2, with no SDK or middleman: set
+`TEST_PROJECT__PUSH__*` ([settings](settings.md#push)) and push is on for every kind sent on it. Each of a
+person's phones is a `Device`, which the app registers at `/v0/notifications/devices/` with the phone's own
+token at every start and forgets at logout; a token Apple or Google says is dead turns its device off. A
+push says the kind's label and message; a kind declared `PRIVATE_PUSH` says its label alone, so what somebody typed
+stays off lock screens. Every push sets the app's badge to the unread inbox count.
+
+**To browsers**, push is the same channel: set `TEST_PROJECT__PUSH__WEB__VAPID_KEY` and the
+profile's notifications page offers to turn this browser's notifications on. The browser subscribes with the key's
+public half (`/v0/notifications/devices/web-push-key/`) and registers its subscription as a `Device`;
+`test_project-frontend/apps/web/public/push-sw.js` shows each push and opens the inbox when it's clicked. Signing out forgets this
+browser.
+
+## Adding a kind
+
+Declare it in `apps/notifications/kinds.py`:
+
+```python
+REPORT_READY = declare_kind(
+    "report_ready",
+    audience=Field("user"),
+    channels=sent_on(Policy.DEFAULT_ON, Channel.INBOX, Channel.EMAIL, Channel.PUSH),
+    push=PushContent(badge=True),
+    label=_("Reports being ready"),
+    description=_("When a report you asked for is ready."),
+    message=_('Your report "%(name)s" is ready.'),
+)
+```
+
+Write its mail in `templates/notifications/report_ready/`: `subject.txt`, `body.txt` and `body.mjml`. Then raise it where
+it happens, and run `migrate`, which gives the kind its row:
+
+```python
+raise_notice(REPORT_READY, snapshot={"user": str(report.owner_id), "name": report.name})
+```
+
+To let staff change who gets it, add the channels they may change it on:
+
+```python
+    admin_may_set=staff_may_set(Channel.INBOX, Channel.EMAIL, Channel.PUSH),
+```
+
+`staff_may_set` allows every policy; name the policies yourself to allow fewer:
+`admin_may_set={Channel.EMAIL: [Policy.DEFAULT_ON, Policy.DEFAULT_OFF]}`. Leave it out and nobody can change the kind.
+
+The label, description and message are rendered in the request's language. `/v0/notifications/kinds/` lists every kind
+with what the caller gets of it and whether they may change it, and every inbox item carries its sentence, so a client
+needs no text of its own for either.
+
+## Saying something once
+
+Staff holding `notifications:send:one_off_notice` write an announcement in the admin's **Announcements**: a title, a
+message, the channels, and who gets it, by the same filters as the list of people. It is saved as a draft and says how
+many people it is for; sending it asks for a fresh proof of who is acting and can't be undone. The scheduled task
+`send_one_off_notices` writes it to 100 people a minute (`AT_ONCE` in `apps/notifications/tasks.py`), each of them once.
+Somebody who joins after it was sent doesn't get it, nor does an account that is closed or whose address nobody
+confirmed.
+
+An announcement leaves out whoever turned announcements off. Marketing is a kind of its own, off until somebody turns it
+on, and can never be forced. Reaching people who turned announcements off takes `notifications:force:one_off_notice`
+too: keep it for what somebody has to know. It is sent as written, in one language.
+
+Code says the same with `apps/notifications/one_off.py`:
+
+```python
+announce("Down on Sunday", "From 8 to 9.", channels=["inbox", "email"], audience={"groups": [str(editors.pk)]})
+```
+
+`audience` takes the list's filters, each with its values, and none is everybody. A filter there isn't is refused rather
+than ignored, which would mean everybody. For something said the first time it happens to a person, name it:
+
+```python
+tell_once(user, "first-report", "Your first report", "Here is how to share it.", channels=["inbox"])
+```
+
+A second call with the same name for the same person sends nothing.
+
+## Watch out for
+
+- The snapshot is what the notice says forever. Put in it what the text needs, not a row to look up later.
+- `Policy.MANDATORY` can't be turned off. Keep it for security and for what somebody must know.
+- Don't let staff change a kind whose description says it can't be turned off; a test refuses it. Never allow
+  `Policy.MANDATORY` for marketing: people must be able to refuse it.
+- Fan-out, the reaper (retries due, stranded deliveries) and pruning are [scheduled tasks](background-jobs.md) of
+  isik's; `apps/scheduling/declarations.py` changes any. With no `scheduler` running, nothing is sent.

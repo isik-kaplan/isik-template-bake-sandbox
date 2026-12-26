@@ -1,0 +1,244 @@
+import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
+
+import { AdminPage } from '@/components/app-admin/AdminPage'
+import { DeleteAccountButton } from '@/components/app-admin/DeleteAccountButton'
+import { ExportDataButton } from '@/components/app-admin/ExportDataButton'
+import { ImpersonateButton } from '@/components/app-admin/ImpersonateButton'
+import { PersonFeatures } from '@/components/app-admin/PersonFeatures'
+import { PersonSettings } from '@/components/app-admin/PersonSettings'
+import { RemovePersonPhotoButton } from '@/components/app-admin/RemovePersonPhotoButton'
+import { ResetSecondFactorButton } from '@/components/app-admin/ResetSecondFactorButton'
+import { ManageUserForm } from '@/components/app-people/ManageUserForm'
+import { DetailPanel, DetailRow } from '@/components/app/DetailPanel'
+import { PersonPhoto } from '@/components/app/PersonPhoto'
+import { Badge } from '@/components/base/badge'
+
+import { phoneRequirement } from '@/config/phone'
+import { sUseTranslation } from '@/i18n'
+import {
+  mayDeletePerson,
+  mayExportFor,
+  mayGrantFeatures,
+  mayImpersonate,
+  mayRemovePhoto,
+  maySeeFeatures,
+  maySeePeople,
+  mfaIsOn,
+} from '@/lib/access'
+import { isBeingPrepared, standingOf } from '@/lib/dataExport'
+import { siblingOrigin } from '@/lib/hosts'
+import { languageName } from '@/lib/languageName'
+import { legalDocuments } from '@/lib/legalDocumentList'
+import { personLabel } from '@/lib/names'
+import { photoUrl } from '@/lib/photoUrl'
+import { requestOrigin } from '@/lib/requestOrigin'
+import { formatDay } from '@/lib/secondFactor'
+import { serverApi } from '@/lib/serverApi'
+
+import { etagOf } from '@test-project/api'
+
+// Somebody in more groups than this shows the first of them; the picker finds the rest.
+const GROUPS_SHOWN = 100
+
+/** One account, and - for whoever manages accounts - what they may do. */
+export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const api = await serverApi()
+  const [{ data: me }, { data: person, response }, { data: permissions }, { data: factor }] = await Promise.all([
+    api.me(),
+    api.user(id),
+    api.permissions(),
+    mfaIsOn() ? api.secondFactorOf(id) : { data: undefined },
+  ])
+  if (!me || !person || !maySeePeople(me)) notFound()
+  // Only the groups they are in, named; the picker searches for the others.
+  const memberOf = person.groups?.length
+    ? ((await api.groups({ id__in: person.groups, page_size: GROUPS_SHOWN })).data?.results ?? [])
+    : []
+  const { t, i18n } = await sUseTranslation(['auth', 'legal'])
+  const titles = new Map((await legalDocuments()).map(({ key, title }) => [key, title]))
+  // The site itself, beside this admin host.
+  const site = siblingOrigin(requestOrigin(await headers()), null)
+  const etag = etagOf(response)
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
+  const manages = me.permissions.includes('users:manage:user') && person.id !== me.id
+  // Nothing to pick from before staff have made a label.
+  const mayLabel = manages && !!(await api.labels({ page_size: 1 })).data?.count
+  // What they may use and how their settings stand, for whoever reads the features.
+  const features = maySeeFeatures(me)
+  const [grants, declared, settings] = features
+    ? await Promise.all([
+        api.featureGrants({ holder: person.id }),
+        api.declaredFeatures(),
+        api.featureSettings(person.id),
+      ])
+    : []
+
+  const back = { href: '/people', label: t('auth:peopleBack') }
+  let required = t('auth:peopleSecondFactorOptional')
+  if (factor?.required && factor.required_from) {
+    required = t('auth:peopleSecondFactorRequiredFrom', { date: formatDay(factor.required_from, i18n.language) })
+  } else if (factor?.required) {
+    required = t('auth:peopleSecondFactorRequired')
+  }
+  let age: string | undefined
+  if (person.age_checked_on) {
+    const date = formatDay(person.age_checked_on, i18n.language, 'medium')
+    age = t('auth:peopleAgeChecked', { age: person.age_checked_against, date })
+  } else if (person.age_asked_from) {
+    age = t('auth:peopleAgeAsked', { date: formatDay(person.age_asked_from, i18n.language, 'medium') })
+  }
+  let phone = t('auth:peopleNoPhone')
+  if (person.phone) {
+    phone = person.phone_verified
+      ? t('auth:peopleConfirmed', { value: person.phone })
+      : t('auth:peopleNotConfirmed', { value: person.phone })
+  }
+  const shown = { id: person.id, name: personLabel(person) }
+  const title = (
+    <span className="flex items-center gap-3">
+      <PersonPhoto name={shown.name} photo={await photoUrl(person.photo)} size="lg" />
+      {shown.name}
+    </span>
+  )
+  const removePhoto = person.photo && etag && mayRemovePhoto(me, person) && (
+    <RemovePersonPhotoButton person={shown} etag={etag} />
+  )
+  // Only with something to reset; the backend asks for a proof before it does.
+  const resetSecondFactor = manages && factor?.has && <ResetSecondFactorButton person={shown} />
+  // The dialog says whether it erases or anonymizes, which only the backend knows.
+  const deletion = mayDeletePerson(me, person) ? (await api.accountDeletion()).data : undefined
+  const deleteAccount = deletion && <DeleteAccountButton person={shown} mode={deletion.deletion_mode} />
+  // Shown where the backend would let them start; whom they may not sign in as it refuses before asking for proof.
+  const impersonate = mayImpersonate(me, person) && <ImpersonateButton person={shown} appHref={site} />
+  // Whatever the switch says: staff answer somebody who asked some other way.
+  const copy = mayExportFor(me, person) ? (await api.dataExportOf(person.id)).data : undefined
+  const exportData = copy && !copy.next_at && !(copy.latest && isBeingPrepared(copy.latest)) && (
+    <ExportDataButton person={shown} />
+  )
+  return (
+    <AdminPage
+      title={title}
+      description={person.email}
+      back={back}
+      actions={
+        <>
+          {resetSecondFactor}
+          {removePhoto}
+          {impersonate}
+          {exportData}
+          {deleteAccount}
+        </>
+      }
+    >
+      <DetailPanel>
+        <DetailRow label={t('auth:adminColumnEmail')}>
+          {person.email_confirmed
+            ? t('auth:peopleConfirmed', { value: person.email })
+            : t('auth:peopleNotConfirmed', { value: person.email })}
+        </DetailRow>
+        {phoneRequirement() !== 'none' && <DetailRow label={t('auth:peoplePhone')}>{phone}</DetailRow>}
+        {person.username && <DetailRow label={t('auth:peopleUsername')}>{person.username}</DetailRow>}
+        <DetailRow label={t('auth:peopleLanguage')}>
+          {person.language ? languageName(person.language) : t('auth:peopleLanguageBrowser')}
+        </DetailRow>
+        <DetailRow label={t('auth:peopleJoined')}>{when.format(new Date(person.created_at))}</DetailRow>
+        <DetailRow label={t('auth:adminColumnLastLogin')}>
+          {person.last_login ? when.format(new Date(person.last_login)) : t('auth:peopleNeverSignedIn')}
+        </DetailRow>
+        <DetailRow label={t('auth:peopleLastUsed')}>
+          {formatDay(person.last_used_on, i18n.language, 'medium')}
+        </DetailRow>
+        {age && <DetailRow label={t('auth:peopleAge')}>{age}</DetailRow>}
+        <DetailRow label={t('auth:peopleTermsVersion')}>
+          {person.acceptances.length === 0 ? (
+            t('auth:peopleTermsNone')
+          ) : (
+            <ul>
+              {person.acceptances.map((acceptance) => (
+                <li key={`${acceptance.document}-${acceptance.label}`}>
+                  <a
+                    href={`${site}/docs/legal/${acceptance.document}/v${acceptance.label}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {t('auth:peopleTermsAcceptance', {
+                      document: titles.get(acceptance.document) ?? acceptance.document,
+                      label: acceptance.label,
+                      language: languageName(acceptance.language),
+                      when: when.format(new Date(acceptance.accepted_at)),
+                    })}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DetailRow>
+        {person.labellings.length > 0 && (
+          <DetailRow label={t('auth:adminLabels')}>
+            <ul className="flex flex-col gap-2">
+              {person.labellings.map((each) => (
+                <li key={each.label}>
+                  <Badge variant="outline">{each.name}</Badge> {each.reason && <span>{each.reason} </span>}
+                  <span className="text-muted-foreground">
+                    {each.added_by
+                      ? t('auth:peopleLabelAddedBy', {
+                          who: each.added_by,
+                          date: when.format(new Date(each.created_at)),
+                        })
+                      : t('auth:peopleLabelAdded', { date: when.format(new Date(each.created_at)) })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </DetailRow>
+        )}
+        {factor && (
+          <>
+            <DetailRow label={t('auth:peopleSecondFactor')}>
+              {factor.has ? t('auth:peopleSecondFactorSet') : t('auth:peopleSecondFactorUnset')}
+            </DetailRow>
+            <DetailRow label={t('auth:peopleSecondFactorRequirement')}>{required}</DetailRow>
+          </>
+        )}
+        {copy && (
+          <DetailRow label={t('auth:personExportLabel')}>
+            {standingOf(
+              copy.latest,
+              t,
+              new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+            )}
+          </DetailRow>
+        )}
+      </DetailPanel>
+      {features && (
+        <>
+          <PersonFeatures
+            holder={person.id}
+            grants={grants?.data?.results ?? []}
+            declared={declared?.data ?? []}
+            mayGrant={mayGrantFeatures(me)}
+          />
+          <PersonSettings holder={person.id} settings={settings?.data ?? []} mayForce={mayGrantFeatures(me)} />
+        </>
+      )}
+      {/* The form keyed on the version, so a refresh after somebody else's save shows theirs, not its own. */}
+      {manages ? (
+        <ManageUserForm
+          key={etag}
+          user={person}
+          etag={etag}
+          permissions={permissions ?? []}
+          groups={memberOf.map((group) => ({ value: group.id, label: group.name }))}
+          mayLabel={mayLabel}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {person.id === me.id ? t('auth:peopleYourself') : t('auth:peopleReadOnly')}
+        </p>
+      )}
+    </AdminPage>
+  )
+}

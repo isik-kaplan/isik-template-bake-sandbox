@@ -1,0 +1,18 @@
+import { useEffect, useState } from 'react'
+
+import { authConfig } from '@/lib/authConfig'
+
+/**
+ * allauth's own answer, read at runtime, so an installed app follows the admin's Settings
+ * without a rebuild. Open until it answers, and after a failed answer: allauth still refuses a closed signup.
+ */
+export function useSignupOpen(): boolean {
+  const [open, setOpen] = useState(true)
+
+  useEffect(() => {
+    // An unreachable backend comes back as a 503 (lib/session's answered), never as a rejection.
+    authConfig().then(({ data }) => setOpen(data?.data.account.is_open_for_signup ?? true))
+  }, [])
+
+  return open
+}

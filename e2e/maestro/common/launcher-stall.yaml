@@ -1,0 +1,8 @@
+appId: test.testproject.mobile
+---
+# A loaded Android emulator's launcher can stall as the app starts, and its "isn't responding" dialog covers the app.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"

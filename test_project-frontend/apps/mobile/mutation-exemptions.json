@@ -1,0 +1,1090 @@
+{
+  "components/AgreementQuestion.tsx": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "07ddcb64079a",
+      "reason": [
+        "equivalent mutant. The list holds the ids of ticked texts and is only ever asked about the ones on screen, so",
+        "an entry that is no id starts nothing ticked."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "equivalent mutant. An empty dependency list never changes, and neither does a list holding one constant,",
+        "so it runs once either way."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/registered/[id].tsx": [
+    {
+      "mutator": "LogicalOperator",
+      "fingerprint": "1d862fd7b6b2",
+      "reason": ["equivalent mutant. Both come from the one answer, so they are there together or not at all."]
+    }
+  ],
+  "lib/useRegisterApplication.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "equivalent mutant. A constant list never changes between renders, so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "67d1b2a7881c",
+      "reason": ["equivalent mutant. The draft is kept and taken under the one name, and no other screen's is empty."]
+    }
+  ],
+  "app/(authenticated)/profile/applications.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "182ce2a205e7",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "CallExpression",
+      "fingerprint": "5d36c0d585a8",
+      "reason": [
+        "equivalent mutant. A success takes the row off the list and nothing brings it back, so the same id is",
+        "never sent again; another id already gets a key of its own."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/history.tsx": [
+    {
+      "mutator": "ObjectLiteral",
+      "fingerprint": "54decbcc8f6b",
+      "reason": ["equivalent mutant. Destructuring data out of {} gives undefined, as out of { data: undefined }."]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "182ce2a205e7",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/notification-settings.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "84003323f595",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "e1cc1bc78035",
+      "reason": [
+        "equivalent mutant. A choice can only be made from a switch, and switches render only once the kinds",
+        "are there, so current is never undefined here."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/passkeys.tsx": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1aaa5420784f",
+      "reason": [
+        "equivalent mutant. The filter right after drops the stand-in string, leaving an empty list either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "aae5e059bcf3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "e718c272729c",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "ce0165dbe048",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/settings.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "d2e7f470c7f3",
+      "reason": [
+        "equivalent mutant. The filter right after drops the stand-in string, leaving an empty list either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "aae5e059bcf3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/tokens.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "182ce2a205e7",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "CallExpression",
+      "fingerprint": "e90fcfcd7716",
+      "reason": [
+        "equivalent mutant. A success takes the row off the list and nothing brings it back, so the same id is",
+        "never sent again; another id already gets a key of its own."
+      ]
+    }
+  ],
+  "app/auth/invitation/[token].tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "7ca670b722b8",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    }
+  ],
+  "components/InvitedAsNotice.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "af2d59ca4bc0",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    }
+  ],
+  "components/ProveWithApple.tsx": [
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "cccbbfcde48d",
+      "reason": [
+        "equivalent mutant. With nothing to look through this throws inside the promise, whose catch leaves",
+        "Apple unoffered: what finding nothing does."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "equivalent mutant. A constant list never changes between renders, whatever is in it, so the effect",
+        "runs once either way."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "cbc758bcce9b",
+      "reason": [
+        "equivalent mutant. A refusal naming no error throws here instead, and the catch below shows the same",
+        "fallback message."
+      ]
+    }
+  ],
+  "components/ProveWithSecondFactor.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "bb64640fd47f",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "c1c8a1a9de1f",
+      "reason": [
+        "equivalent mutant. Without this throw, reading the missing options throws in the same try, and the",
+        "catch shows the same words whatever the error says."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "c1c8a1a9de1f",
+      "reason": [
+        "equivalent mutant. Without this throw, reading the missing options throws in the same try, and the",
+        "catch shows the same words whatever the error says."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "d7400c67c552",
+      "reason": [
+        "equivalent mutant. Dropping the ?. throws only where there is no message, inside the try, and the",
+        "catch then shows the same fallback words the ?? would have."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "d7400c67c552",
+      "reason": [
+        "equivalent mutant. Dropping the ?. throws only where there is no message, inside the try, and the",
+        "catch then shows the same fallback words the ?? would have."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "ac312ccb6025",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "eb262038c80a",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "4d8dc4cb654a",
+      "reason": [
+        "equivalent mutant. With neither, every child is gated on codes, passkey or an error only their buttons",
+        "can set, so the fragment renders nothing, as null does."
+      ]
+    }
+  ],
+  "lib/offeredLanguages.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "equivalent mutant. A constant list never changes between renders, whatever is in it, so the effect",
+        "runs once either way."
+      ]
+    }
+  ],
+  "lib/session.ts": [
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "21f8f4d86cee",
+      "reason": [
+        "equivalent mutant. Both callers of this private fetch pass an init of their own, so init is never",
+        "undefined here."
+      ]
+    }
+  ],
+  "lib/serverSwitches.ts": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "0ed8af887425",
+      "reason": [
+        "equivalent mutant. With no answer, reading self_deletion off nothing throws, and the catch drops it, so",
+        "nothing changes; once unmounted, React drops the state set, so nothing shows either way."
+      ]
+    },
+    {
+      "mutator": "LogicalOperator",
+      "fingerprint": "0ed8af887425",
+      "reason": [
+        "equivalent mutant. With no answer, reading self_deletion off nothing throws, and the catch drops it, so",
+        "nothing changes; once unmounted, React drops the state set, so nothing shows either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. isMounted is the same function every render, so the effect runs once whatever",
+        "else its list holds that never changes."
+      ]
+    }
+  ],
+  "app/(authenticated)/home.tsx": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: a deps array of one constant runs the effect once at mount, exactly as an empty one does,",
+        "and nothing the effect reads ever changes."
+      ]
+    }
+  ],
+  "components/ProfilePhoto.tsx": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: a deps array of one constant runs the effect once at mount, exactly as an empty one does,",
+        "and nothing the effect reads ever changes."
+      ]
+    }
+  ],
+  "lib/useDataExport.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. isMounted is one function for the screen's life, so this callback is made once whatever",
+        "its list holds."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "9d21b17e3722",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    }
+  ],
+  "lib/useSignupAge.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    }
+  ],
+  "app/(authenticated)/notifications.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "bb64640fd47f",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "7bbca2a2a689",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "f2f14a24db4b",
+      "reason": ["equivalent mutant. The list is read only once it was loaded, so what it starts as is never seen."]
+    }
+  ],
+  "app/(authenticated)/profile/connections.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "bf2cebd6e5f8",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "aae5e059bcf3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "c9c054befa9f",
+      "reason": [
+        "equivalent mutant. Dropping the ?. throws only where there is no message, inside the try, and the",
+        "catch then shows the same fallback words the ?? would have."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "c9c054befa9f",
+      "reason": [
+        "equivalent mutant. Dropping the ?. throws only where there is no message, inside the try, and the",
+        "catch then shows the same fallback words the ?? would have."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "69e9bf7cbca8",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "58a238786518",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    }
+  ],
+  "lib/useOnDevice.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "b9586c5095e5",
+      "reason": ["equivalent mutant. A constant list never changes between renders, so the copy is read the same."]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "aeaf79d2dd02",
+      "reason": [
+        "equivalent mutant. Without a copy, changing it throws inside the try, which answers false as this guard does;",
+        "the guard is there for the type."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/offline.tsx": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "10fe6f18792b",
+      "reason": [
+        "equivalent mutant. A constant list never changes between renders, so the inbox is read the same either way."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/details.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "aae5e059bcf3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "dba8e350b20e",
+      "reason": [
+        "equivalent mutant. What may be edited is read only once `person` is there, behind the edit button, so the",
+        "fallback for nobody is never seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "7bbca2a2a689",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/emails.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "3a25840eb0b5",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/sessions.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f9136ed1d761",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "dbc3311bb9bc",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    }
+  ],
+  "lib/secondFactor.ts": [
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "7e4d6cc0da76",
+      "reason": [
+        "equivalent mutant. Without data, reading second_factor throws and the catch leaves the factor",
+        "unknown - the undefined the original sets, which it already was."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "a5a501c6cf7f",
+      "reason": [
+        "equivalent mutant. Without data or an mfa section, reading on throws and the catch leaves TOTP",
+        "unsupported - the false the original lands on through ?? false."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "a5a501c6cf7f",
+      "reason": [
+        "equivalent mutant. Without data or an mfa section, reading on throws and the catch leaves TOTP",
+        "unsupported - the false the original lands on through ?? false."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "7e4d6cc0da76",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "a5a501c6cf7f",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    }
+  ],
+  "app/complete-signup.tsx": [
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "b654a2db6746",
+      "reason": [
+        "Equivalent mutant: the initial username. The form (the only place it renders) doesn't show until email",
+        "is also set, and the effect below sets both together - so this initial value is never actually the",
+        "one a test could observe rendered."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent mutant: a fresh array literal with the same fixed content on every render compares equal",
+        "element-wise (see @isikk/core/hooks' own useIsMounted for this reasoning), so this effect's deps",
+        "array never actually causes an extra rerun either way."
+      ]
+    }
+  ],
+  "components/PasskeySignIn.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "a224ac3b88f4",
+      "reason": [
+        "Equivalent mutant: it only differs once the screen is gone, where a state update changes nothing anybody",
+        "sees and React no longer warns about it."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant: useIsMounted's function is stable, so the effect runs once on mount either way,",
+        "as it does with no dependencies."
+      ]
+    },
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "c1c8a1a9de1f",
+      "reason": [
+        "Equivalent mutant: whatever is thrown instead is caught below, which reports the same message, so no",
+        "assertion can tell the two apart."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "c1c8a1a9de1f",
+      "reason": [
+        "Equivalent mutant: without the check, reading the missing options throws a TypeError, which the catch",
+        "below reports with the same message."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "6591b21a7567",
+      "reason": [
+        "Equivalent mutant: whatever is thrown instead is caught below, which reports the same message, so no",
+        "assertion can tell the two apart."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "eb262038c80a",
+      "reason": [
+        "Equivalent mutant: it only differs once the screen is gone, where a state update changes nothing anybody",
+        "sees and React no longer warns about it."
+      ]
+    }
+  ],
+  "components/SocialLoginButtons.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "7f04d3acfe0f",
+      "reason": [
+        "Equivalent mutant: with both flags false, skipping this early return still renders an empty fragment",
+        "(both conditions below are false too) - indistinguishable from null in the tree either way, so no",
+        "assertion could tell the two apart."
+      ]
+    }
+  ],
+  "lib/appearance.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: an empty dependency list never changes, and neither does a list holding one constant,",
+        "so the effect still runs once and the callback stays the same."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: an empty dependency list never changes, and neither does a list holding one constant,",
+        "so the effect still runs once and the callback stays the same."
+      ]
+    }
+  ],
+  "lib/i18n.ts": [
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "b57faf005ce4",
+      "reason": [
+        "equivalent mutant, the same way and for the same reason as the fallbackLng entry below - i18next",
+        "resolves an unknown lng through fallbackLng regardless of what this placeholder actually is, landing",
+        "on \"en\" either way."
+      ]
+    }
+  ],
+  "lib/useSignupOpen.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: a deps array of one constant runs the effect once at mount, exactly as an empty one does,",
+        "and nothing the effect reads ever changes."
+      ]
+    }
+  ],
+  "lib/usePasswordMinLength.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: a deps array of one constant runs the effect once at mount, exactly as an empty one does,",
+        "and nothing the effect reads ever changes."
+      ]
+    }
+  ],
+  "lib/useAccountDeletion.ts": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "ecf809112fcf",
+      "reason": [
+        "isMounted is referentially stable (its own useCallback never changes it), so this effect's deps",
+        "array is equivalent to [] either way - and see @isikk/core/hooks' own useIsMounted for why the guard",
+        "below is equivalent too."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "isMounted is referentially stable (its own useCallback never changes it), so this effect's deps",
+        "array is equivalent to [] either way - and see @isikk/core/hooks' own useIsMounted for why the guard",
+        "below is equivalent too."
+      ]
+    }
+  ],
+  "lib/useTotpSetup.ts": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "f65ebf85a162",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "aae5e059bcf3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. isMounted is one function for the screen's life, so this callback is made once whatever",
+        "its list holds."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. isMounted is one function for the screen's life, so this callback is made once whatever",
+        "its list holds."
+      ]
+    }
+  ],
+  "lib/useTwoFactorSettings.ts": [
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "fe46519c184b",
+      "reason": [
+        "Equivalent: a deps array of one constant runs the effect once at mount, exactly as an empty one does."
+      ]
+    }
+  ],
+  "lib/useTwoFactorChallenge.ts": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "aae1551fb541",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "equivalent mutant. The effect's dependency never changes (isMounted is one function for the screen's",
+        "life, and a callback over it alone is too), so the effect runs once either way."
+      ]
+    },
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "c1c8a1a9de1f",
+      "reason": [
+        "equivalent mutant. Without this throw, reading the missing options throws in the same try, and the",
+        "catch shows the same words whatever the error says."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "c1c8a1a9de1f",
+      "reason": [
+        "equivalent mutant. Without this throw, reading the missing options throws in the same try, and the",
+        "catch shows the same words whatever the error says."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "b4fc597b9ed0",
+      "reason": [
+        "equivalent mutant. Dropping the ?. throws only where there is no message, inside the try, and the",
+        "catch then shows the same fallback words the ?? would have."
+      ]
+    },
+    {
+      "mutator": "OptionalChaining",
+      "fingerprint": "b4fc597b9ed0",
+      "reason": [
+        "equivalent mutant. Dropping the ?. throws only where there is no message, inside the try, and the",
+        "catch then shows the same fallback words the ?? would have."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "621cc78134b0",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "eb262038c80a",
+      "reason": [
+        "equivalent mutant. Past this guard only state setters run, and React drops a state update on an",
+        "unmounted screen, so whether it runs after unmount can't be seen."
+      ]
+    }
+  ],
+  "lib/useAuthenticated.ts": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "bb64640fd47f",
+      "reason": [
+        "isMounted is referentially stable (its own useCallback never changes it), so this effect's deps",
+        "array is equivalent to [] either way - and see @isikk/core/hooks' own useIsMounted for why the guard",
+        "below is equivalent too."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "isMounted is referentially stable (its own useCallback never changes it), so this effect's deps",
+        "array is equivalent to [] either way - and see @isikk/core/hooks' own useIsMounted for why the guard",
+        "below is equivalent too."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/membership.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "d3ca6818aea4",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "03aca3ebf227",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "2079918a3b2a",
+      "reason": [
+        "load is a useCallback on isMounted alone, so it is as stable as isMounted: this deps array",
+        "is equivalent to [] too."
+      ]
+    },
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "d1b098942cc8",
+      "reason": [
+        "After a purchase the screen may be gone; setting state on an unmounted component does nothing,",
+        "so the guard is equivalent - kept for the same reason as every other isMounted guard."
+      ]
+    }
+  ],
+  "lib/purchases.ts": [
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "4a8fd8d87d65",
+      "reason": [
+        "An unset list read as any other text is one entry with no '=', skipped like every entry that",
+        "is no pair - so it maps nothing either way."
+      ]
+    }
+  ],
+  "app/(authenticated)/prove.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "cd435c241ba0",
+      "reason": [
+        "isMounted is referentially stable (its own useCallback never changes it), so this effect's deps",
+        "array is equivalent to [] either way - and see @isikk/core/hooks' own useIsMounted for why the guard",
+        "below is equivalent too."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "isMounted is referentially stable (its own useCallback never changes it), so this effect's deps",
+        "array is equivalent to [] either way - and see @isikk/core/hooks' own useIsMounted for why the guard",
+        "below is equivalent too."
+      ]
+    }
+  ],
+  "lib/socialProviders.ts": [
+    {
+      "mutator": "StringLiteral",
+      "fingerprint": "4ebd8fb9d344",
+      "reason": [
+        "equivalent mutant while the generated default is off: '' is no more 'true' than 'false' is, so",
+        "an unset EXPO_PUBLIC_SOCIAL_LOGIN_ONLY keeps passwords either way."
+      ]
+    }
+  ],
+  "app/(authenticated)/profile/phone.tsx": [
+    {
+      "mutator": "ConditionalExpression",
+      "fingerprint": "1d6e3418cbfc",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    },
+    {
+      "mutator": "ArrayDeclaration",
+      "fingerprint": "1cf406907db3",
+      "reason": [
+        "Equivalent mutant either way, both the guard and the deps array - see lib/useAuthenticated.ts's own",
+        "copy of this same effect for why."
+      ]
+    }
+  ]
+}

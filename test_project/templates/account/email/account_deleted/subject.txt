@@ -1,0 +1,1 @@
+{% autoescape off %}{% blocktrans %}Your account is deleted{% endblocktrans %}{% endautoescape %}

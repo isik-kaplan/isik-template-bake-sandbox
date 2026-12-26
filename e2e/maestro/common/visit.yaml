@@ -1,0 +1,17 @@
+appId: test.testproject.mobile
+---
+# Opens the profile row LINK when this build shows it, waits for SCREEN, and comes back to the profile.
+- scrollUntilVisible:
+    element:
+      id: ${LINK}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: ${LINK}
+    commands:
+      - runFlow: open.yaml
+      - runFlow:
+          file: back-to.yaml
+          env:
+            SCREEN: profile-heading

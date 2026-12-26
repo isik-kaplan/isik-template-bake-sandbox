@@ -1,0 +1,511 @@
+# Single mutants no test can kill, because the system behaves identically with them. Each is skipped
+# by the mutation run, whose one pass otherwise fails on any mutant it leaves alive.
+#
+# The bar is behavior. A test that asserts what a call returned, what it wrote or what a user sees
+# kills a mutant; asserting the arguments a mock received does not, and neither does reading a
+# spelling back out of a header. An escape hatch from a policy, so it is guarded like one:
+#
+#   * every entry needs a `reason` long enough to be one, or scripts/mutation_queue.py rejects the
+#     file before anything runs.
+#   * an entry whose mutant is now killed fails the build - an unnecessary exemption is how a list
+#     like this becomes a way of ignoring the policy. `python -m scripts.toolbox.check_exemption_keys`
+#     (run by CI) finds one whose mutant no longer exists at all.
+#   * an entry may name a test with `verified_by`, and then that test re-checks it instead of the
+#     re-run. Only for a reason that rests on a library's behavior rather than this codebase's own -
+#     a case-insensitive header, an argument a library method never reads - and the test must make
+#     the real call the reason is about, not a stand-in that looks similar. The re-run it replaces can
+#     only ever observe "nothing killed it"; the test asserts the reason itself, on every push.
+#     apps/common/tests/test_mutation_registries.py refuses one that names a test nobody defines.
+#
+# A name is the mutation, hashed (scripts/mutation_naming.py), so an entry follows its mutant through
+# any edit that leaves the mutation in place and stops resolving the moment one does not. Read the
+# names and diffs off `python -m scripts.toolbox.triage <mutmut results output> --diffs`.
+#
+# Quote the name: TOML reads a bare `[a.b.c]` as nested tables, so an unquoted entry matches nothing.
+#
+# A function mutmut's tracing cannot attribute to any test at all belongs in mutation-exemptions.toml
+# instead, which is keyed by function.
+
+["apps.users.adapters.social_account.xǁSocialAccountAdapterǁpopulate_user__mutmut__7b105d92b12d"]
+reason = """Passes None instead of the request to super().populate_user(request, sociallogin, data).
+allauth's DefaultSocialAccountAdapter.populate_user() never reads its request parameter - it only
+touches `data` and `sociallogin.user` - so no test can observe which one was passed."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_populate_user_never_reads_the_request"
+
+["apps.users.backends.superusers_only_without_passwords.xǁSuperusersOnlyWithoutPasswordsMixinǁauthenticate__mutmut__56dc372f008c"]
+reason = """Passes None instead of the request to super().authenticate(request, **credentials). allauth's
+AuthenticationBackend.authenticate() hands its request only to _authenticate(), which looks the account up by
+the credentials alone and never reads it, so no test can observe which one was passed."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_the_password_backend_never_reads_the_request"
+
+["apps.users.adapters.account.xǁAccountAdapterǁsave_user__mutmut__70a6420569e2"]
+reason = """Passes None instead of the request to super().save_user(request, user, form, commit=commit).
+allauth's DefaultAccountAdapter.save_user() only hands its request to populate_username(), which never
+reads it either - it fills a username from the user's own fields - so no test can observe which one was
+passed."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_save_user_never_reads_the_request"
+
+["apps.users.api.viewsets.user.x__mark_partial__mutmut__1a1b3d6410e6"]
+reason = """Flips `serializer.partial = True` to False. Nothing in UserSerializer is required
+(id/created_at/updated_at are read-only, username/email are read-only on update via
+create_only_fields, first_name/last_name/language are all blank=True), and ModelSerializer.update()
+only sets fields present in the request body regardless of `partial` - an empty-body PATCH returns 200
+either way. Stops being equivalent the day a required field is added."""
+
+["apps.users.api.viewsets.user.x__mark_partial__mutmut__de2cdac5f87a"]
+reason = """Sets `serializer.partial = None` instead of True. DRF only ever reads `partial` for its
+truth value, so None behaves as False - and False is equivalent here for the reason the entry above
+gives: nothing in UserSerializer is required, so partial validation and full validation agree."""
+
+["apps.common.middleware.language.xǁUserLanguageMiddlewareǁ__call____mutmut__ddadfc18aac5"]
+reason = """Spells the header "content-language" instead of "Content-Language". Django's
+HttpResponse.headers is case-insensitive on write and on read, so every spelling sets the same header
+and no test can observe which one was written."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.common.middleware.language.x_negotiated__mutmut__83b64ee66e41"]
+reason = """Reads the request header as "ACCEPT-LANGUAGE" instead of "Accept-Language". Django's
+HttpRequest.headers is case-insensitive, so every spelling finds the same header and no test can observe
+which one was asked for."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_request_header_is_found_by_any_spelling"
+
+["apps.common.middleware.language.x_negotiated__mutmut__c2669a8a5acc"]
+reason = """Reads the request header as "accept-language" instead of "Accept-Language". Django's
+HttpRequest.headers is case-insensitive, so every spelling finds the same header and no test can observe
+which one was asked for."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_request_header_is_found_by_any_spelling"
+
+["apps.common.middleware.language.x_negotiated__mutmut__1e42aaa3c272"]
+reason = """Reads a missing Accept-Language as "XXXX" instead of empty. That parses to one tag no
+deployment ships, which is skipped like any unsupported one, so the default is chosen either way: the
+same answer an empty header gives."""
+
+["apps.common.middleware.language.xǁUserLanguageMiddlewareǁ__call____mutmut__2d568dee1fcb"]
+reason = """Spells the header "CONTENT-LANGUAGE" instead of "Content-Language". Django's
+HttpResponse.headers is case-insensitive on write and on read, so every spelling sets the same header
+and no test can observe which one was written."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.users.second_factor_gate.x_signed_in_by_session__mutmut__b5bd7d862ddb"]
+reason = """Asks for the header as "x-session-token" instead of "X-Session-Token". Django's HttpRequest.headers
+looks names up case-insensitively, so every spelling finds the same token and no test can observe which
+one was asked for."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_request_header_is_found_by_any_spelling"
+
+["apps.users.second_factor_gate.x_signed_in_by_session__mutmut__138d7e8fa38d"]
+reason = """Asks for the header as "X-SESSION-TOKEN" instead of "X-Session-Token". Django's HttpRequest.headers
+looks names up case-insensitively, so every spelling finds the same token and no test can observe which
+one was asked for."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_request_header_is_found_by_any_spelling"
+
+["apps.oauth_provider.views.authorization.xǁAuthorizationViewǁget__mutmut__07b657780af2"]
+reason = """Drops **kwargs from the call to DOT's own AuthorizationView.get. The authorize route captures no
+URL parameters (apps/oauth_provider/urls.py routes it as a bare "authorize/"), so kwargs is always
+empty and the call is the same with or without it."""
+
+["apps.oauth_provider.views.authorization.xǁAuthorizationViewǁget__mutmut__5e386713e2aa"]
+reason = """Drops *args from the call to DOT's own AuthorizationView.get. The authorize route captures no
+URL parameters, so args is always empty and the call is the same with or without it."""
+
+["apps.oauth_provider.views.authorization.xǁAuthorizationViewǁget__mutmut__1e42aaa3c272"]
+reason = """Turns the default for a missing `prompt` from "" into "XXXX". Either way the default splits into
+words none of which is "login", so a request without `prompt` goes on to DOT's consent exactly as
+before - only the presence of the word matters, never what stands in for its absence."""
+
+["apps.oauth_provider.api.viewsets.authorized_application.xǁAuthorizedApplicationViewSetǁlist__mutmut__3ff94bdd20ea"]
+reason = """select_related(None) instead of select_related("application") on the access tokens. It only
+decides whether each token's application arrives in the same query or one more apiece; the list built
+from them is the same either way."""
+
+["apps.oauth_provider.api.viewsets.authorized_application.xǁAuthorizedApplicationViewSetǁlist__mutmut__eb4aecaf69b5"]
+reason = """select_related(None) instead of select_related("application") on the refresh tokens - the same
+query-count-only difference as the access tokens' entry above."""
+
+["apps.oauth_provider.api.viewsets.application.xǁApplicationViewSetǁget_queryset__mutmut__6a44d463dd58"]
+reason = """prefetch_related("approved_scopes") alone instead of with "requested_scopes". It only decides
+whether each application's requested scopes arrive in one query for the page or one more apiece; what
+the list says is the same either way."""
+
+["apps.oauth_provider.api.viewsets.application.xǁApplicationViewSetǁget_queryset__mutmut__b5f5432e2f52"]
+reason = """prefetch_related("requested_scopes") alone instead of with "approved_scopes" - the same
+query-count-only difference as the entry above, for the approved scopes."""
+
+["apps.oauth_provider.api.viewsets.reviewed_application.xǁReviewedApplicationViewSetǁget_queryset__mutmut__1369ae966a2d"]
+reason = """select_related(None) instead of select_related("user"). It only decides whether each
+application's owner arrives in the same query or one more apiece; the owner shown is the same."""
+
+["apps.oauth_provider.api.viewsets.reviewed_application.xǁReviewedApplicationViewSetǁget_queryset__mutmut__7187222b8f02"]
+reason = """prefetch_related("requested_scopes") alone instead of with "approved_scopes": a query count,
+not a different answer, as for the owner's own list."""
+
+["apps.oauth_provider.api.viewsets.reviewed_application.xǁReviewedApplicationViewSetǁget_queryset__mutmut__9bddde150be6"]
+reason = """prefetch_related("approved_scopes") alone instead of with "requested_scopes": a query count,
+not a different answer, as for the owner's own list."""
+
+["apps.users.api.viewsets.user.xǁUserViewSetǁget_queryset__mutmut__50d0818c52cb"]
+reason = """Reads a missing may_see_every_account as None instead of False. Both are falsy, so whoever
+lacks the attribute is narrowed to their own account either way."""
+
+["apps.users.api.viewsets.user.xǁUserViewSetǁget_queryset__mutmut__a977548baaf9"]
+reason = """Reads a missing may_see_every_account as True. Only somebody signed out lacks it - an
+AnonymousUser - and IsAuthenticated refuses them before any action reads the queryset, so no request
+that reaches this line is told anything different."""
+
+["apps.users.api.fields.scope.xǁScopeFieldǁ__init____mutmut__2ac5f9b8a4e4"]
+reason = """Drops the keyword arguments passed on to SlugRelatedField. ScopeField is only ever declared
+many=True, where DRF's many_init hands required, read_only and help_text to the ManyRelatedField it builds
+around this one, so the child's own keyword arguments change nothing a request or the API document sees."""
+
+["apps.users.authentication.xǁPersonalAccessTokenAuthenticationǁauthenticate__mutmut__b6e5ba0b670d"]
+reason = """select_related(None) instead of select_related("user"). The token's owner then arrives in a
+second query rather than the first; it is the same person, checked and returned the same way."""
+
+["apps.users.api.viewsets.personal_access_token.xǁPersonalAccessTokenViewSetǁget_queryset__mutmut__d82fa0044935"]
+reason = """prefetch_related(None) instead of prefetch_related("scopes"). Each token's scopes then
+arrive one query apiece rather than in one for the page; the scopes shown are the same."""
+
+["apps.common.files.x_serve_file__mutmut__3bee847eb113"]
+reason = """Spells the header "content-disposition" instead of "Content-Disposition". Django's
+HttpResponse.headers is case-insensitive on write and on read, and so is nginx, which passes it on, so
+every spelling sets the same header and no test can observe which one was written."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.common.files.x_serve_file__mutmut__d53c539c29bd"]
+reason = """Spells the header "CONTENT-DISPOSITION" instead of "Content-Disposition". Django's
+HttpResponse.headers is case-insensitive on write and on read, and so is nginx, which passes it on, so
+every spelling sets the same header and no test can observe which one was written."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.users.reauthentication.views.manage_totp.xǁManageTOTPViewǁget__mutmut__07b657780af2"]
+reason = """Drops **kwargs from the call to allauth's own ManageTOTPView.get. The TOTP route captures no URL
+parameters (allauth.headless.mfa.urls routes it as a bare "totp", and gated_headless_urlpatterns()
+keeps allauth's route), so kwargs is always empty and the call is the same with or without it."""
+
+["apps.users.reauthentication.views.manage_totp.xǁManageTOTPViewǁget__mutmut__5e386713e2aa"]
+reason = """Drops *args from the call to allauth's own ManageTOTPView.get. The TOTP route captures no URL
+parameters, so args is always empty and the call is the same with or without it."""
+
+["apps.users.api.serializers.personal_access_token.xǁPersonalAccessTokenSerializerǁvalidate_expires_at__mutmut__d2ce5e3adb81"]
+reason = """Refuses an expiry exactly at the lifetime's end instead of only one past it. `now` is read on the
+server as the request is validated, after any client chose its expiry, so no request can name that very
+microsecond: the two comparisons answer every request the same."""
+
+["apps.common.middleware.content_length.xǁContentLengthMiddlewareǁafter__mutmut__b55ae40f6dc1"]
+reason = """Deletes the header as "content-length" instead of "Content-Length". Django's HttpResponse
+headers are case-insensitive when looked up, written and deleted, so every spelling names the same
+header and no test can observe which one was used."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_length_is_found_written_and_removed_under_any_spelling"
+
+["apps.common.middleware.content_length.xǁContentLengthMiddlewareǁafter__mutmut__b55ae40f6dc1_1"]
+reason = """Asks for the header as "content-length" instead of "Content-Length". Django's HttpResponse
+headers are case-insensitive when looked up, written and deleted, so every spelling names the same
+header and no test can observe which one was used."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_length_is_found_written_and_removed_under_any_spelling"
+
+["apps.common.middleware.content_length.xǁContentLengthMiddlewareǁafter__mutmut__b55ae40f6dc1_2"]
+reason = """Writes the header as "content-length" instead of "Content-Length". Django's HttpResponse
+headers are case-insensitive when looked up, written and deleted, so every spelling names the same
+header and no test can observe which one was used."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_length_is_found_written_and_removed_under_any_spelling"
+
+["apps.common.middleware.content_length.xǁContentLengthMiddlewareǁafter__mutmut__5f82a07ae443"]
+reason = """Deletes the header as "CONTENT-LENGTH" instead of "Content-Length". Django's HttpResponse
+headers are case-insensitive when looked up, written and deleted, so every spelling names the same
+header and no test can observe which one was used."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_length_is_found_written_and_removed_under_any_spelling"
+
+["apps.common.middleware.content_length.xǁContentLengthMiddlewareǁafter__mutmut__5f82a07ae443_1"]
+reason = """Asks for the header as "CONTENT-LENGTH" instead of "Content-Length". Django's HttpResponse
+headers are case-insensitive when looked up, written and deleted, so every spelling names the same
+header and no test can observe which one was used."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_length_is_found_written_and_removed_under_any_spelling"
+
+["apps.common.middleware.content_length.xǁContentLengthMiddlewareǁafter__mutmut__5f82a07ae443_2"]
+reason = """Writes the header as "CONTENT-LENGTH" instead of "Content-Length". Django's HttpResponse
+headers are case-insensitive when looked up, written and deleted, so every spelling names the same
+header and no test can observe which one was used."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_length_is_found_written_and_removed_under_any_spelling"
+
+["apps.users.headless_urls.x_served__mutmut__e1d7315334b3"]
+reason = """Rebuilds a resolver with None instead of its default_kwargs. allauth's headless resolvers carry
+none, and URLResolver stores None as {}, so the rebuilt resolver is the same either way."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_allauths_headless_resolvers_carry_no_default_kwargs"
+
+["apps.documents.api.viewsets.current_document.xǁCurrentDocumentViewSetǁdownload__mutmut__3bee847eb113"]
+reason = """Spells the header "content-disposition" instead of "Content-Disposition". Django's
+HttpResponse.headers is case-insensitive on write and on read, and so is nginx, which passes it on, so
+every spelling sets the same header and no test can observe which one was written."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.documents.api.viewsets.current_document.xǁCurrentDocumentViewSetǁdownload__mutmut__d53c539c29bd"]
+reason = """Spells the header "CONTENT-DISPOSITION" instead of "Content-Disposition". Django's
+HttpResponse.headers is case-insensitive on write and on read, and so is nginx, which passes it on, so
+every spelling sets the same header and no test can observe which one was written."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.attachments.api.viewsets.attachment.xǁAttachmentViewSetǁ_may_read_drafts__mutmut__540d1eceb0f4"]
+reason = """Passes None instead of the view to MayManageAttachments().has_permission(request, view).
+StaffReadHoldersChange.allows() decides from the user and the request's method alone and never reads
+the view, so the answer is the same for any view or none."""
+
+["apps.attachments.api.viewsets.attachment.xǁAttachmentViewSetǁ_published__mutmut__08743a85db0c"]
+reason = """Drops the holder_type filter from the uses that make an image public. DocumentText is
+the only model whose rich text shows attachments today, so every use's holder is one and the filter
+narrows nothing; it stays so an image another model's text shows isn't made public by a legal text's id
+that happens to match. The day a second holder exists, a test of it kills this mutant."""
+
+["apps.users.api.viewsets.people_activity.xǁPeopleActivityViewSetǁset_active__mutmut__659d3c901b03"]
+reason = """Passes partial=None instead of True when setting is_active. Every other writable field of
+ManagedUserSerializer is optional with no default, and update() only sets fields the data carries, so a
+full update of {"is_active": ...} validates and saves exactly like a partial one. Stops being equivalent
+the day a required field is added."""
+
+["apps.users.api.viewsets.people_activity.xǁPeopleActivityViewSetǁset_active__mutmut__4822dcc4b7bf"]
+reason = """Drops partial=True when setting is_active: a full update, which answers the same as a partial
+one for the reason given on the partial=None entry above."""
+
+["apps.users.api.viewsets.people_activity.xǁPeopleActivityViewSetǁset_active__mutmut__1a1b3d6410e6_1"]
+reason = """Passes partial=False instead of True when setting is_active: a full update, which answers the
+same as a partial one for the reason given on the partial=None entry above."""
+
+["apps.attachments.api.viewsets.attachment.xǁAttachmentViewSetǁcreate__mutmut__a527b940a0e3"]
+reason = """Drops *args from super().create(). isik's AttachmentViewSet.create reads only the request, and a
+router passes URL captures as keyword arguments, so args is always empty."""
+
+["apps.attachments.api.viewsets.attachment.xǁAttachmentViewSetǁcreate__mutmut__bb813ba9e6e0"]
+reason = """Drops **kwargs from super().create(). isik's AttachmentViewSet.create reads only the request and
+never the URL captures, so the upload is the same without them."""
+
+["apps.users.api.viewsets.staff_personal_access_token.xǁStaffPersonalAccessTokenViewSetǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures, the format suffix among them, as keyword arguments only, so args is always empty and the call
+is the same without it."""
+
+["apps.users.api.viewsets.personal_access_token.xǁPersonalAccessTokenViewSetǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures, the format suffix among them, as keyword arguments only, so args is always empty and the call
+is the same without it."""
+
+["apps.users.api.viewsets.personal_access_token.xǁPersonalAccessTokenViewSetǁinitial__mutmut__ee94b063b1ed"]
+reason = """Drops **kwargs from super().initial(request, *args, **kwargs). DRF's initial() passes them only
+to determine_version(), and with no versioning class configured that returns no version whatever it is
+given, so the request is handled the same."""
+
+["apps.attachments.api.attachments_switch.xǁWhileAttachmentsAreOnǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures, the format suffix among them, as keyword arguments only, so args is always empty and the call
+is the same without it."""
+
+["apps.attachments.api.attachments_switch.xǁWhileAttachmentsAreOnǁinitial__mutmut__ee94b063b1ed"]
+reason = """Drops **kwargs from super().initial(request, *args, **kwargs). Neither attachments viewset has a
+mixin after this one that reads them, and DRF's initial() passes them only to determine_version(), which with
+no versioning class configured returns no version whatever it is given."""
+
+["apps.documents.api.legal_switch.xǁWhileLegalDocumentsAreOnǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures, the format suffix among them, as keyword arguments only, so args is always empty and the call
+is the same without it."""
+
+["apps.documents.api.viewsets.document_version.xǁDocumentVersionViewSetǁnext_label__mutmut__4d1827db9e13"]
+reason = """Looks the document up by key=None, which finds none, so the scheme comes from the unsaved
+Document(key=key) instead of the saved row. version_scheme() reads only the class's versioning and the
+project's per-key override, never a saved column, so both give the same scheme."""
+
+["apps.notifications.api.webhooks_switch.xǁWhileWebhooksAreOnǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures, the format suffix among them, as keyword arguments only, so args is always empty and the call
+is the same without it."""
+
+["apps.users.api.viewsets.staff_support_session.xǁStaffSupportSessionViewSetǁget_queryset__mutmut__5af6b2ab9ad1"]
+reason = """select_related(None) instead of select_related("user"). Each session's person then arrives in
+one more query apiece rather than with the page; the person shown is the same."""
+
+["apps.users.history_actor.xǁSupportActorSerializerǁget_support_by__mutmut__45782ef83f58"]
+reason = """Keys the support names cached in the serializer context under "XXsupport_namesXX" instead of "support_names".
+The key is written and read only here, so the cache holds the same names under either key and every row
+gets the same answer."""
+
+["apps.users.history_actor.xǁSupportActorSerializerǁget_support_by__mutmut__ba2127412169"]
+reason = """Keys the support names cached in the serializer context under "SUPPORT_NAMES" instead of "support_names".
+The key is written and read only here, so the cache holds the same names under either key and every row
+gets the same answer."""
+
+["apps.users.history_actor.xǁSupportActorSerializerǁget_support_by__mutmut__c76e9b4d5e7e"]
+reason = """Keys the support names cached in the serializer context under None instead of "support_names".
+The key is written and read only here, so the cache holds the same names under either key and every row
+gets the same answer."""
+
+["apps.invitations.api.switch.xǁWhileInvitationsAreOnǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures, the format suffix among them, as keyword arguments only, so args is always empty and the call
+is the same without it."""
+
+["apps.invitations.api.switch.xǁWhileInvitationsAreOnǁinitial__mutmut__ee94b063b1ed"]
+reason = """Drops **kwargs from super().initial(request, *args, **kwargs). No mixin after this one reads
+them, and DRF's initial() passes them only to determine_version(), which with no versioning class
+configured returns no version whatever it is given."""
+
+["apps.invitations.api.viewsets.direct_invitation.xǁDirectInvitationViewSetǁinitial__mutmut__640fe4c87393"]
+reason = """Drops *args from super().initial(request, *args, **kwargs). A router hands a view its URL
+captures as keyword arguments only, so args is always empty and the call is the same without it."""
+
+["apps.invitations.api.viewsets.direct_invitation.xǁDirectInvitationViewSetǁinitial__mutmut__ee94b063b1ed"]
+reason = """Drops **kwargs from super().initial(request, *args, **kwargs). No mixin after this one reads
+them, and DRF's initial() passes them only to determine_version(), which with no versioning class
+configured returns no version whatever it is given."""
+
+["apps.invitations.api.viewsets.direct_invitation.xǁDirectInvitationViewSetǁget_queryset__mutmut__89fa3d695053"]
+reason = """prefetch_related("grants_groups") alone instead of with "grants_permissions". It only decides
+whether each invitation's permissions arrive in one query for the page or one more apiece; what the list
+says is the same either way."""
+
+["apps.invitations.api.viewsets.direct_invitation.xǁDirectInvitationViewSetǁget_queryset__mutmut__e4b5c5880154"]
+reason = """prefetch_related("grants_permissions") alone instead of with "grants_groups" - the same
+query-count-only difference as the entry above, for the groups."""
+
+["apps.invitations.api.viewsets.direct_invitation.xǁDirectInvitationViewSetǁget_queryset__mutmut__f711908c927d"]
+reason = """select_related("accepted_by") alone instead of with "issued_by". The issuer then arrives in a
+query of its own rather than the list's; the name shown is the same."""
+
+["apps.invitations.api.viewsets.direct_invitation.xǁDirectInvitationViewSetǁget_queryset__mutmut__50fac784b0c2"]
+reason = """select_related("issued_by") alone instead of with "accepted_by" - the same query-count-only
+difference as the entry above, for whoever accepted."""
+
+["apps.invitations.api.viewsets.public_invitation.xǁPublicInvitationViewSetǁget_queryset__mutmut__bb662c6c76af"]
+reason = """Changes the prefetch of the links' redemptions. Each link's count then takes a query of its own
+rather than the page's one; the count shown is the same."""
+
+["apps.invitations.api.viewsets.public_invitation.xǁPublicInvitationViewSetǁget_queryset__mutmut__d13e56fb92a1"]
+reason = """select_related(None) instead of select_related("issued_by"). Each link's maker then arrives in
+a query of its own rather than the list's; the name shown is the same."""
+
+["apps.users.adapters.social_account.xǁSocialAccountAdapterǁis_open_for_signup__mutmut__57986ba30136"]
+reason = """Passes None instead of the sociallogin to super().is_open_for_signup(request, sociallogin).
+allauth's DefaultSocialAccountAdapter.is_open_for_signup() only asks the account adapter about the
+request and never reads its sociallogin, so no test can observe which one was passed."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_is_open_for_signup_never_reads_the_sociallogin"
+
+["apps.invitations.tokens.x_mint__mutmut__e6daf208a1cc"]
+reason = """secrets.token_urlsafe(None) instead of token_urlsafe(32). None asks for the module's default
+entropy, which is 32 bytes, so the token is drawn exactly as before."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_url_safe_token_defaults_to_32_bytes"
+
+["apps.users.adapters.account.xǁAccountAdapterǁpre_login__mutmut__98d4fb6b7961"]
+reason = """respond_user_inactive(None, user) instead of (request, user). allauth's answer is a redirect to its
+inactive page by name, which reads neither argument."""
+
+["apps.users.adapters.account.xǁAccountAdapterǁpre_login__mutmut__d82e53910200"]
+reason = """respond_user_inactive(request, None) instead of (request, user). allauth's answer is a redirect to its
+inactive page by name, which reads neither argument."""
+
+["apps.features.api.viewsets.feature_changes.xǁFeatureChangesViewSetǁchange__mutmut__2430f52c63e8"]
+reason = """save(update_fields=None) instead of update_fields=["offered"]. The row was read under
+select_for_update in the same transaction, so every other column is written back as it already is."""
+
+["apps.users.second_factor_requirement.x_mfa_settings_are_valid__mutmut__5fdc341a39b9"]
+reason = """rule(None) instead of rule(settings.MFA_REQUIRED). None reads MFA__REQUIRED through the site settings,
+which hand back the environment's own value whenever it isn't site, and site returns before this line."""
+
+["apps.users.second_factor_requirement.x_mfa_settings_are_valid__mutmut__6024654a7216"]
+reason = """required_from(None) instead of required_from(settings.MFA_REQUIRED_FROM). None reads the same environment
+value, parsed the same way, since MFA__REQUIRED is not site on this line."""
+
+["apps.users.app_sessions.xǁAppSessionTokenStrategyǁlookup_session__mutmut__6d600d6d4c39"]
+reason = """Takes a session with no renewal mark as renewed at 1 instead of 0 seconds after the epoch.
+Either is decades ago, past half of any lifetime the setting allows (at most 3650 days), so such a
+session is renewed at once either way."""
+
+["apps.users.apple_in_browser.answers.x_digest_of__mutmut__aa5cc558cf5e"]
+reason = """Strips an X from the end as well as the padding. The last of a SHA-256's 43 characters carries four bits and
+two zeros, and X (23) is no multiple of four, so none ends in one."""
+
+["apps.users.apple_in_browser.views.ask_apple.xǁAskAppleViewǁget__mutmut__1e42aaa3c272"]
+reason = """A missing state read as "XXXX" instead of "". Neither is a digest, so both are refused."""
+
+["apps.users.apple_in_browser.views.apple_answered.xǁAppleAnsweredViewǁpost__mutmut__1e42aaa3c272"]
+reason = """A missing state read as "XXXX" instead of "". Neither is a digest, so both are refused."""
+
+["apps.users.apple_in_browser.views.apple_answered.xǁAppleAnsweredViewǁpost__mutmut__b4bc6be08bf9"]
+reason = """The header named "location" instead of "Location". Its name is read in any case."""
+
+["apps.users.apple_in_browser.views.apple_answered.xǁAppleAnsweredViewǁpost__mutmut__e9bd90a47048"]
+reason = """The header named "LOCATION" instead of "Location". Its name is read in any case."""
+
+["apps.users.age.x_their_today__mutmut__1e42aaa3c272"]
+reason = """No time zone looked up as "XXXX" instead of "". Neither is one, so both are the last zone on Earth."""
+
+["apps.users.api.viewsets.age.xǁAgeViewSetǁanswer__mutmut__3de7ae48ae7b"]
+reason = """too_young=None instead of False. It is only asked whether it is true."""
+
+["apps.users.api.viewsets.age.xǁAgeViewSetǁanswer__mutmut__c5fc4fc06d42"]
+reason = """No person given for an account that is kept. Only a deletion reads who it is."""
+
+["apps.users.api.viewsets.age.xǁAgeViewSetǁstore__mutmut__5efda1375d80"]
+reason = """">=" instead of ">". They differ for an account made exactly a day ago to the microsecond."""
+
+["apps.users.api.viewsets.age_asking.xǁAgeAskingViewSetǁ_now__mutmut__67d45179c2d6"]
+reason = """"XXdayXX" instead of "day". The serializer reads a missing day, which may be null, as null."""
+
+["apps.users.api.viewsets.age_asking.xǁAgeAskingViewSetǁ_now__mutmut__f962c322f57d"]
+reason = """"DAY" instead of "day". The serializer reads a missing day, which may be null, as null."""
+
+["apps.common.logging.scrub.x_scrub__mutmut__1e42aaa3c272"]
+reason = """What is under no name taken to be under "XXXX". Neither is named for an address or for frames."""
+
+["apps.common.logging.addresses.x_scrub_value__mutmut__1e42aaa3c272"]
+reason = """A value under no name taken to be under "XXXX". Neither is named for an address."""
+
+["apps.users.account_deleted_mail.x__send__mutmut__b4ded07234cc"]
+reason = """record=None instead of record=False. send_account_mail only asks whether it is true."""
+
+["apps.users.account_deleted_mail.x_tell_deleted__mutmut__115d775966d9"]
+reason = """Reads the mark's absence as None instead of False. It is only asked whether it is true."""
+
+["apps.users.profile_photo.x_squared__mutmut__9f6d5b3c0de2"]
+reason = """The colour named "WHITE" instead of "white". Pillow reads a colour's name in any case."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_pillow_reads_names_in_any_case"
+
+["apps.users.profile_photo.x_squared__mutmut__bb9222b305a7"]
+reason = """The format named "jpeg" instead of "JPEG". Pillow reads a format's name in any case."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_pillow_reads_names_in_any_case"
+
+["apps.users.api.viewsets.profile_photo.xǁProfilePhotoViewSetǁphoto__mutmut__10b68532f808"]
+reason = """The same header in lower case. Header names are case-insensitive."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.users.api.viewsets.profile_photo.xǁProfilePhotoViewSetǁphoto__mutmut__8d06cbbad9f9"]
+reason = """The same header in capitals. Header names are case-insensitive."""
+verified_by = "apps/common/tests/test_library_assumptions.py::test_a_response_header_is_case_insensitive"
+
+["apps.billing.notices.x_tell__mutmut__d5873a250535"]
+reason = """Looks for an earlier notice of any kind instead of this one. Only this kind's snapshot has a
+purchase, which the next line asks for."""
+
+["apps.billing.trials.x_remind__mutmut__0405b984d635"]
+reason = """Looks for an earlier reminder among every kind instead of this one. Only this kind's snapshot has
+the subscription and its end together, which the filter asks for."""
+
+["apps.exports.exported.x_own_sessions__mutmut__70e604c44b1b"]
+reason = """Leaves out every support session instead of those of this person alone. The sessions they are taken from are
+this person's either way."""
+
+["apps.exports.asking.x_next_at__mutmut__d5f2e066b695"]
+reason = """">=" instead of ">". They differ only when asked in the very microsecond the wait ends."""
+
+["apps.exports.api.viewsets.data_export.xǁDataExportViewSetǁdownload__mutmut__10b68532f808"]
+reason = """The header named "cache-control" instead of "Cache-Control". Its name is read in any case."""
+
+["apps.exports.api.viewsets.data_export.xǁDataExportViewSetǁdownload__mutmut__8d06cbbad9f9"]
+reason = """The header named "CACHE-CONTROL" instead of "Cache-Control". Its name is read in any case."""
+
+["apps.notifications.channels.xǁ_AsWrittenǁtargets__mutmut__304bc1c3547e"]
+reason = """Hands isik's inbox, email and push channels no kind. They read only the users chosen, never the kind."""
+
+["apps.notifications.channels.xǁ_AsWrittenǁtargets__mutmut__fc6aff8a1a7c"]
+reason = """Hands isik's inbox, email and push channels no notice. They read only the users chosen, never the notice."""
+
+["apps.notifications.api.serializers.one_off_notice.xǁOneOffNoticeSerializerǁvalidate__mutmut__2056190c42f6"]
+reason = """`forced` of a notice not made yet falls back to None instead of False. Only whether it is true is asked."""
+
+["apps.notifications.api.serializers.one_off_notice.xǁOneOffNoticeSerializerǁvalidate__mutmut__d9b4177999a9"]
+reason = """`marketing` of a notice not made yet falls back to None instead of False. Only whether it is true is asked."""

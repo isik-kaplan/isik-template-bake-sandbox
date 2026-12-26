@@ -1,0 +1,109 @@
+{
+  "items": [
+    { "name": "sessionid", "kind": "cookie", "purpose": "session", "setBy": "site", "lasts": "session" },
+    { "name": "csrftoken", "kind": "cookie", "purpose": "csrf", "setBy": "site", "lasts": "year" },
+    {
+      "name": "impersonating",
+      "kind": "cookie",
+      "purpose": "impersonation",
+      "setBy": "site",
+      "lasts": "browser",
+      "onlyWith": "impersonation"
+    },
+    {
+      "name": "sidebar_state",
+      "kind": "cookie",
+      "purpose": "sidebar",
+      "setBy": "site",
+      "lasts": "week",
+      "choice": "keep"
+    },
+    {
+      "name": "theme",
+      "kind": "localStorage",
+      "purpose": "theme",
+      "setBy": "site",
+      "lasts": "cleared",
+      "choice": "keep"
+    },
+    { "name": "pending-act", "kind": "sessionStorage", "purpose": "pendingAct", "setBy": "site", "lasts": "tab" },
+    {
+      "name": "too-young",
+      "kind": "localStorage",
+      "purpose": "tooYoung",
+      "setBy": "site",
+      "lasts": "day",
+      "onlyWith": "minimumAge"
+    },
+    {
+      "name": "push-sw.js",
+      "kind": "serviceWorker",
+      "purpose": "push",
+      "setBy": "site",
+      "lasts": "cleared",
+      "choice": "push"
+    },
+    {
+      "name": "offline-copy",
+      "kind": "localStorage",
+      "purpose": "offlineCopy",
+      "setBy": "site",
+      "lasts": "offline",
+      "onlyWith": "offline",
+      "choice": "offline"
+    },
+    {
+      "name": "offline-signed-out",
+      "kind": "cookie",
+      "purpose": "offlineSignedOut",
+      "setBy": "site",
+      "lasts": "offline",
+      "onlyWith": "offline"
+    },
+    {
+      "name": "sync-<account>",
+      "kind": "indexedDB",
+      "purpose": "offlineData",
+      "setBy": "site",
+      "lasts": "offline",
+      "onlyWith": "offline",
+      "choice": "offline"
+    },
+    {
+      "name": "offline-page",
+      "kind": "cacheStorage",
+      "purpose": "offlinePage",
+      "setBy": "site",
+      "lasts": "offline",
+      "onlyWith": "offline",
+      "choice": "offline"
+    },
+    { "name": "storage-off", "kind": "localStorage", "purpose": "storageOff", "setBy": "site", "lasts": "cleared" },
+    {
+      "name": "analytics-choice",
+      "kind": "localStorage",
+      "purpose": "analyticsChoice",
+      "setBy": "site",
+      "lasts": "askedAgain",
+      "onlyWith": "google"
+    },
+    {
+      "name": "_ga",
+      "kind": "cookie",
+      "purpose": "gaVisitor",
+      "setBy": "google",
+      "lasts": "sixMonths",
+      "onlyWith": "google",
+      "choice": "analytics"
+    },
+    {
+      "name": "_ga_<id>",
+      "kind": "cookie",
+      "purpose": "gaVisit",
+      "setBy": "google",
+      "lasts": "sixMonths",
+      "onlyWith": "google",
+      "choice": "analytics"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+appId: test.testproject.mobile
+---
+# iOS keeps the keychain through clearState, so a session an earlier flow left behind is logged out here.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-form|home-heading
+    # The first session check can wait on a busy backend well past half a minute.
+    timeout: 90000
+    optional: true
+- runFlow: launcher-stall.yaml
+- extendedWaitUntil:
+    visible:
+      id: login-form|home-heading
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: logout-button
+    commands:
+      - runFlow:
+          file: open.yaml
+          env:
+            LINK: logout-button
+            SCREEN: login-form
+- extendedWaitUntil:
+    visible:
+      id: login-form
+    timeout: 60000
