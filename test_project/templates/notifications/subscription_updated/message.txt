@@ -1,0 +1,1 @@
+{% autoescape off %}{% include "notifications/subscription_updated/what_happened.txt" %} {% include "notifications/subscription_updated/what_to_do.txt" %}{% endautoescape %}

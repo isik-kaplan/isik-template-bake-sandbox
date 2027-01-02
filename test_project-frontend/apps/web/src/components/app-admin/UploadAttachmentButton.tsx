@@ -1,0 +1,88 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+
+import { useState } from 'react'
+
+import { Unfold } from '@/components/app/Unfold'
+import { TextField } from '@/components/app/fields'
+import { Button } from '@/components/base/button'
+import { Input } from '@/components/base/input'
+import { Label } from '@/components/base/label'
+
+import { useClientTranslation } from '@/i18n/client'
+import { createApi } from '@/lib/apiClients'
+import { apiOrigin } from '@/lib/apiOrigin'
+import { useAPISubmit } from '@/lib/submit'
+
+import type { ApiType } from '@test-project/api'
+
+import { useIdempotencyKey } from '@isikk/core/hooks'
+
+type Library = ApiType<'AttachmentLibrary'>
+
+/** Uploads a file into the libraries chosen, named and described as asked; each library's rules judge it. */
+export function UploadAttachmentButton({ libraries }: { libraries: Library[] }) {
+  const { t } = useClientTranslation(['auth'])
+  const router = useRouter()
+  const { isSubmitting, submit } = useAPISubmit()
+  const uploading = useIdempotencyKey()
+  const [open, setOpen] = useState(false)
+  const [file, setFile] = useState<File | null>(null)
+  const [name, setName] = useState('')
+  const [alt, setAlt] = useState('')
+  const [chosen, setChosen] = useState<string[]>(libraries[0] ? [libraries[0].key] : [])
+  const toggle = (key: string) =>
+    setChosen((current) => (current.includes(key) ? current.filter((each) => each !== key) : [...current, key]))
+  const upload = (picked: File) => {
+    const into = { libraries: chosen, name: name.trim() || undefined, alt: alt.trim() || undefined }
+    // A file has nothing to compare, so what tells it from another stands in for it.
+    const snapshot = { name: picked.name, size: picked.size, modified: picked.lastModified, into }
+    return submit(() => createApi(apiOrigin()).uploadAttachment(picked, into, uploading.keyFor(snapshot)), {
+      success: t('auth:attachmentsUploaded'),
+      failure: t('auth:attachmentsUploadError'),
+      onSuccess: () => {
+        uploading.used()
+        setOpen(false)
+        router.refresh()
+      },
+    })
+  }
+
+  return (
+    <Unfold
+      label={t('auth:attachmentsUpload')}
+      title={t('auth:attachmentsUpload')}
+      variant="default"
+      open={open}
+      onOpenChange={setOpen}
+      submit={
+        <Button disabled={isSubmitting || file === null} onClick={() => file && upload(file)}>
+          {t('auth:attachmentsUploadAction')}
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="attachment_file">{t('auth:attachmentsFileLabel')}</Label>
+        <Input id="attachment_file" type="file" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+      </div>
+      <TextField
+        id="attachment_name"
+        label={t('auth:attachmentNameLabel')}
+        value={name}
+        placeholder={file?.name}
+        onValue={setName}
+      />
+      <TextField id="attachment_alt" label={t('auth:attachmentAltLabel')} value={alt} onValue={setAlt} />
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">{t('auth:attachmentsLibrariesLegend')}</legend>
+        {libraries.map((library) => (
+          <label key={library.key} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={chosen.includes(library.key)} onChange={() => toggle(library.key)} />
+            {library.label}
+          </label>
+        ))}
+      </fieldset>
+    </Unfold>
+  )
+}

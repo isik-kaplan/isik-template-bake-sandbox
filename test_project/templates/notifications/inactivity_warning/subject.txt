@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans %}Your unused account will be deleted{% endblocktrans %}

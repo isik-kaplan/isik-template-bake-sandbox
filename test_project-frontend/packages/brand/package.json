@@ -1,0 +1,10 @@
+{
+  "name": "@test-project/brand",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./brand.json": "./brand.json",
+    "./theme.json": "./theme.json",
+    "./icon.png": "./icon.png"
+  }
+}

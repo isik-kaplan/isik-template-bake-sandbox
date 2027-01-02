@@ -1,0 +1,20 @@
+{% extends "account/email/base/base.txt" %}
+
+{% block content %}
+    {% autoescape off %}
+        {% blocktrans %}{{ invited_by }} invites you to {{ site_name }}.{% endblocktrans %}
+        {% if grants_is_staff or grants_is_superuser or grants_groups or grants_permissions %}
+        {% blocktrans %}You will arrive with:{% endblocktrans %}{% if grants_is_superuser %}
+        - {% blocktrans %}Superuser access{% endblocktrans %}{% elif grants_is_staff %}
+        - {% blocktrans %}Staff access{% endblocktrans %}{% endif %}{% for group in grants_groups %}
+        - {% blocktrans %}The group {{ group }}{% endblocktrans %}{% endfor %}{% for permission in grants_permissions %}
+        - {{ permission }}{% endfor %}
+        {% endif %}
+
+        {{ invitation_url }}
+        {% if expires_at %}
+        {% blocktrans with date=expires_at|date:"DATETIME_FORMAT" %}It works until {{ date }}.{% endblocktrans %}{% endif %}
+
+        {% blocktrans %}If you weren't expecting it, you can ignore this mail or decline on that page.{% endblocktrans %}
+    {% endautoescape %}
+{% endblock content %}

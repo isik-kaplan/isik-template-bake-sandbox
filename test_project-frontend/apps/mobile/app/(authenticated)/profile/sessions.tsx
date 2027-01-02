@@ -1,0 +1,103 @@
+import { Button, Heading, ListRow, Screen, Text, TextButton } from '@/components'
+
+import { askFirst } from '@/lib/askFirst'
+import { formatUserAgent } from '@/lib/formatUserAgent'
+import { useTranslation } from '@/lib/i18n'
+import { useSessions } from '@/lib/useSessions'
+
+import { toDate } from '@isikk/core'
+import { StyleSheet, View } from 'react-native'
+
+/** Where this person is signed in, each by its device and since when, and every time support signed in as them. */
+export default function ProfileSessions() {
+  const { t, i18n } = useTranslation()
+  const { sessions, others, pending, revoke, support } = useSessions()
+  const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+  // The sessions support is signed in as them in, marked in the list with who.
+  const supportBy = new Map(support.map((each) => [each.session, each.impersonator_label]))
+
+  return (
+    <Screen testID="profile-sessions" back>
+      <Heading testID="profile-sessions-heading">{t('profileSessionsHeading')}</Heading>
+      {sessions.map((session) => {
+        const name = formatUserAgent(session.user_agent).name ?? t('profileSessionsUnknownDevice')
+        const isPending = pending?.includes(session.id) ?? false
+        return (
+          <ListRow key={session.id} testID={`session-row-${session.id}`}>
+            <View testID={`session-details-${session.id}`} style={styles.session}>
+              <Text testID={`session-label-${session.id}`}>
+                {name}
+                {session.is_current ? t('profileSessionsThisDeviceSuffix') : ''}
+              </Text>
+              <Text testID={`session-meta-${session.id}`}>
+                {t('profileSessionsMeta', { ip: session.ip, date: day.format(toDate(session.created_at, 'seconds')) })}
+              </Text>
+              {supportBy.has(session.id) && (
+                <Text testID={`session-support-${session.id}`}>
+                  {t('profileSessionsSupportBy', { name: supportBy.get(session.id) })}
+                </Text>
+              )}
+            </View>
+            {!session.is_current && (
+              <TextButton
+                testID={`revoke-session-${session.id}`}
+                disabled={isPending}
+                label={isPending ? t('profileSessionsRevoking') : t('profileSessionsRevoke')}
+                onPress={() =>
+                  askFirst(t, {
+                    title: t('profileSessionsRevokeTitle', { name }),
+                    hint: t('profileSessionsRevokeHint'),
+                    yes: t('profileSessionsRevoke'),
+                    act: () => revoke([session.id]),
+                  })
+                }
+              />
+            )}
+          </ListRow>
+        )
+      })}
+      {others.length > 0 && (
+        <Button
+          testID="revoke-other-sessions"
+          labelTestID="revoke-other-sessions-label"
+          disabled={pending !== null}
+          onPress={() =>
+            askFirst(t, {
+              title: t('profileSessionsRevokeOthersTitle'),
+              hint: t('profileSessionsRevokeOthersHint'),
+              yes: t('profileSessionsRevokeOthers'),
+              act: () => revoke(others.map((session) => session.id)),
+            })
+          }
+          label={t('profileSessionsRevokeOthers')}
+        />
+      )}
+      {support.length > 0 && (
+        <>
+          <Heading testID="support-sessions-heading">{t('supportSessionsHeading')}</Heading>
+          <Text>{t('supportSessionsHint')}</Text>
+          {support.map((each) => (
+            <ListRow key={each.id} testID={`support-session-${each.id}`}>
+              <View style={styles.session}>
+                <Text>{each.impersonator_label}</Text>
+                <Text testID={`support-session-${each.id}-when`}>
+                  {each.ended_at
+                    ? t('supportSessionsEnded', {
+                        started: when.format(new Date(each.created_at)),
+                        ended: when.format(new Date(each.ended_at)),
+                      })
+                    : t('supportSessionsOngoing', { started: when.format(new Date(each.created_at)) })}
+                </Text>
+              </View>
+            </ListRow>
+          ))}
+        </>
+      )}
+    </Screen>
+  )
+}
+
+const styles = StyleSheet.create({
+  session: { flex: 1, gap: 2 },
+})

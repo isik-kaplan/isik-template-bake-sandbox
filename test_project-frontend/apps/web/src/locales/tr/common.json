@@ -1,0 +1,21 @@
+{
+  "editAction": "",
+  "saveAction": "",
+  "savingAction": "",
+  "cancelAction": "",
+  "previousPage": "",
+  "nextPage": "",
+  "pageOfTotal": "",
+  "tooManyRequestsTitle": "",
+  "tooManyRequests": "",
+  "tooManyRequestsFor_one": "",
+  "tooManyRequestsFor_other": "",
+  "tryAgain": "",
+  "missingPermissions": "",
+  "missingAnd": "",
+  "missingOr": "",
+  "staleChanged": "",
+  "conflictTitle": "",
+  "conflictTakeTheirs": "",
+  "conflictKeepMine": ""
+}
